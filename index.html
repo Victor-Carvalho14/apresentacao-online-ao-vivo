@@ -1,0 +1,1711 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Apresentação Online ao Vivo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="preconnect" href="https://0.peerjs.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+<!-- defer: a interface aparece sem esperar os scripts; a pré-conexão
+     com o serviço de sinalização começa assim que eles chegam -->
+<script defer src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+:root{
+  --bg:#0a0e13; --bg2:#0e141c; --panel:#131b25; --panel2:#182231; --line:#243144;
+  --text:#eef3f8; --muted:#9db0c3; --faint:#6d8199;
+  --accent:#ffb454; --accent-ink:#241703; --teal:#2dd4bf; --red:#ff5d5d; --green:#3ddc84;
+  --radius:16px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(900px 500px at 85% -10%, rgba(45,212,191,.10), transparent 60%),
+    radial-gradient(800px 500px at -10% 110%, rgba(255,180,84,.08), transparent 60%),
+    var(--bg);
+  color:var(--text);
+  font-family:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+  min-height:100dvh;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+button,input{font:inherit}
+button{min-height:40px;cursor:pointer}
+.hidden{display:none!important}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+
+/* ---------- buttons / inputs ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border:1px solid var(--line);background:var(--panel2);color:var(--text);
+  padding:10px 18px;border-radius:12px;font-weight:700;font-size:15px;
+  transition:background .15s,border-color .15s,transform .1s;
+}
+.btn:hover{border-color:#35496a;background:#1d2a3d}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{background:#ffc478}
+.btn.danger{background:transparent;border-color:#5a2b2b;color:#ff9a9a}
+.btn.danger:hover{background:rgba(255,93,93,.1)}
+.btn.small{padding:7px 12px;font-size:13.5px;min-height:36px;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.icon-btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:40px;height:40px;min-width:40px;border-radius:11px;
+  border:1px solid var(--line);background:rgba(19,27,37,.92);color:var(--text);
+  font-size:17px;font-weight:800;padding:0;
+}
+.icon-btn:hover{border-color:#3a5070}
+.icon-btn.on{background:var(--red);border-color:var(--red);color:#fff}
+.icon-btn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.field label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:0 0 6px 2px}
+.field input{
+  width:100%;background:var(--bg2);border:1px solid var(--line);color:var(--text);
+  border-radius:12px;padding:12px 14px;font-size:16px;outline:none;min-height:48px;
+}
+.field input:focus{border-color:var(--accent)}
+.field input.code-input{
+  font-family:"JetBrains Mono",monospace;font-size:24px;font-weight:700;
+  letter-spacing:.35em;text-align:center;text-transform:uppercase;padding-left:calc(14px + .35em);
+}
+
+/* ---------- home ---------- */
+#homeView{max-width:1060px;margin:0 auto;padding:44px 20px 60px}
+.hero{text-align:center;margin:18px auto 34px;max-width:720px}
+.live-badge{
+  display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--teal);
+  border:1px solid rgba(45,212,191,.35);border-radius:999px;padding:6px 14px;
+  background:rgba(45,212,191,.07);
+}
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--red);animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.hero h1{font-size:clamp(30px,5.4vw,50px);line-height:1.08;margin:18px 0 12px;font-weight:800;letter-spacing:-.02em}
+.hero h1 .hl{color:var(--accent)}
+.hero p{color:var(--muted);font-size:16.5px;line-height:1.55;margin:0}
+.home-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.home-card{
+  background:linear-gradient(180deg,var(--panel2),var(--panel));
+  border:1px solid var(--line);border-radius:20px;padding:26px;
+  display:flex;flex-direction:column;gap:16px;
+}
+.home-card h2{margin:0;font-size:21px;font-weight:800}
+.home-card .sub{color:var(--muted);font-size:14.5px;line-height:1.5;margin:-8px 0 0}
+.home-card .btn{width:100%;padding:14px;font-size:16px;border-radius:13px}
+.create-status{
+  margin:-4px 2px 0;font-size:13px;line-height:1.45;color:var(--faint);
+  display:flex;align-items:center;gap:8px;min-height:19px;
+}
+.create-status.ok{color:#8ff0bb}
+.create-status.warn{color:#ffd28a}
+.spinner{
+  flex:none;width:15px;height:15px;border-radius:50%;
+  border:2px solid rgba(36,23,3,.35);border-top-color:currentColor;
+  animation:spin .7s linear infinite;
+}
+.create-status .spinner{border-color:rgba(157,176,195,.3);border-top-color:var(--accent)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.how{
+  margin-top:22px;border:1px solid var(--line);border-radius:20px;background:rgba(19,27,37,.6);
+  padding:22px 26px;display:grid;grid-template-columns:repeat(3,1fr);gap:20px;
+}
+.how .step{display:flex;gap:12px;align-items:flex-start}
+.how .num{
+  flex:none;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:rgba(255,180,84,.14);color:var(--accent);font-weight:800;font-size:14px;border:1px solid rgba(255,180,84,.4);
+}
+.how b{display:block;font-size:14.5px;margin-bottom:3px}
+.how span{color:var(--muted);font-size:13.5px;line-height:1.45}
+.notice{
+  margin-top:18px;color:var(--faint);font-size:13.5px;line-height:1.55;text-align:center;
+}
+.notice b{color:var(--muted)}
+#homeError{
+  margin-top:18px;border:1px solid #5a2b2b;background:rgba(255,93,93,.09);color:#ffb3b3;
+  border-radius:14px;padding:14px 18px;font-size:14.5px;line-height:1.5;text-align:center;
+}
+@media(max-width:760px){
+  .home-grid{grid-template-columns:1fr}
+  .how{grid-template-columns:1fr;gap:14px}
+  #homeView{padding-top:26px}
+}
+
+/* ---------- presenter layout ---------- */
+#presenterView{display:grid;grid-template-columns:348px 1fr;height:100dvh}
+.sidebar{
+  border-right:1px solid var(--line);background:rgba(14,20,28,.85);
+  display:flex;flex-direction:column;min-height:0;
+}
+.side-scroll{overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:16px;flex:1;min-height:0}
+.room-card{
+  border:1px solid rgba(255,180,84,.4);background:linear-gradient(180deg,rgba(255,180,84,.10),rgba(255,180,84,.03));
+  border-radius:18px;padding:18px;text-align:center;
+}
+.room-card .lbl{font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.room-code{font-family:"JetBrains Mono",monospace;font-size:44px;font-weight:700;letter-spacing:.22em;margin:6px 0 4px;padding-left:.22em}
+.room-card .hint{color:var(--muted);font-size:13px;line-height:1.45;margin:0 0 12px}
+.room-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.viewers-line{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;font-size:14px;color:var(--muted);font-weight:600}
+.viewers-line .dot{width:9px;height:9px;border-radius:50%;background:var(--green)}
+.viewer-names{font-size:12.5px;color:var(--faint);margin-top:4px;line-height:1.5;word-break:break-word}
+.side-title{font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin:2px 2px -4px}
+.dropzone{
+  border:1.5px dashed #33465f;border-radius:16px;padding:22px 16px;text-align:center;
+  color:var(--muted);font-size:14px;line-height:1.5;transition:border-color .15s,background .15s;cursor:pointer;
+}
+.dropzone:hover,.dropzone.drag{border-color:var(--accent);background:rgba(255,180,84,.06);color:var(--text)}
+.dropzone b{color:var(--text);font-size:15px}
+.dropzone .types{font-size:12px;color:var(--faint);margin-top:6px}
+.item-list{display:flex;flex-direction:column;gap:8px}
+.empty-list{color:var(--faint);font-size:14px;line-height:1.55;text-align:center;padding:14px 8px;border:1px solid var(--line);border-radius:14px}
+.item{
+  display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:14px;
+  border:1px solid var(--line);background:var(--panel);cursor:pointer;user-select:none;
+}
+.item:hover{border-color:#35496a}
+.item.current{border-color:var(--accent);background:rgba(255,180,84,.08)}
+.item.dragging{opacity:.4}
+.item.dragover{border-color:var(--teal)}
+.thumb{
+  flex:none;width:52px;height:40px;border-radius:9px;overflow:hidden;background:var(--bg2);
+  display:flex;align-items:center;justify-content:center;border:1px solid var(--line);
+  font-size:10.5px;font-weight:800;letter-spacing:.06em;color:var(--accent);
+}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.item-meta{flex:1;min-width:0}
+.item-name{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item-sub{font-size:12px;color:var(--faint);margin-top:1px}
+.item-btns{display:flex;gap:4px;flex:none}
+.mini-btn{
+  width:32px;height:36px;min-width:32px;border-radius:9px;border:1px solid transparent;
+  background:transparent;color:var(--muted);font-size:14px;padding:0;
+  display:inline-flex;align-items:center;justify-content:center;
+}
+.mini-btn:hover{background:var(--panel2);color:var(--text);border-color:var(--line)}
+.mini-btn.del:hover{color:#ff9a9a}
+.side-footer{padding:14px 18px;border-top:1px solid var(--line);display:flex;gap:9px}
+.side-footer .btn{flex:1}
+
+/* ---------- stage ---------- */
+.stage-wrap{display:flex;flex-direction:column;min-width:0;min-height:0;background:#05080c;position:relative}
+.stage-wrap:fullscreen{background:#05080c}
+.stage-viewport{flex:1;overflow:auto;position:relative;min-height:0;scrollbar-color:#2c3d55 transparent}
+.stage-viewport.viewer-mode{overflow:hidden;cursor:none}
+.stage-viewport.laser-on{cursor:none}
+.stage-sizer{position:relative;margin:0 auto}
+.stage-content{position:absolute;top:0;left:0;transform-origin:0 0}
+.stage-content img.slide-img{display:block;width:100%;height:auto;border-radius:4px}
+.stage-content video{display:block;width:100%;height:auto;background:#000;border-radius:4px}
+.pdf-pages{display:flex;flex-direction:column;gap:14px;padding:14px}
+.pdf-pages canvas{width:100%;height:auto;display:block;background:#fff;border-radius:4px;box-shadow:0 6px 30px rgba(0,0,0,.5)}
+.pdf-loading,.stage-placeholder{
+  padding:60px 30px;text-align:center;color:var(--muted);font-size:16px;line-height:1.6;
+}
+.stage-placeholder .big{font-size:22px;font-weight:800;color:var(--text);margin-bottom:8px}
+.text-slide{
+  background:#f7f4ec;color:#1c2430;border-radius:6px;padding:34px 38px;margin:14px;
+  font-size:17px;line-height:1.65;white-space:pre-wrap;word-break:break-word;
+  font-family:Georgia,"Times New Roman",serif;box-shadow:0 6px 30px rgba(0,0,0,.45);
+}
+.file-card{
+  margin:40px auto;max-width:460px;background:var(--panel);border:1px solid var(--line);
+  border-radius:20px;padding:36px 30px;text-align:center;
+}
+.file-card .fc-badge{
+  display:inline-block;font-family:"JetBrains Mono",monospace;font-weight:700;font-size:15px;
+  color:var(--accent);border:1px solid rgba(255,180,84,.45);background:rgba(255,180,84,.08);
+  border-radius:10px;padding:8px 16px;margin-bottom:16px;letter-spacing:.08em;
+}
+.file-card h3{margin:0 0 6px;font-size:19px;word-break:break-word}
+.file-card p{color:var(--muted);font-size:14px;line-height:1.55;margin:0 0 18px}
+.file-card audio{width:100%;margin-bottom:6px}
+.cursor-layer{position:absolute;inset:0;pointer-events:none;z-index:5}
+.remote-cursor{position:absolute;top:0;left:0;pointer-events:none;will-change:transform;filter:drop-shadow(0 2px 5px rgba(0,0,0,.65))}
+.remote-cursor .arrow{display:block}
+.remote-cursor .tag{
+  position:absolute;left:16px;top:15px;background:var(--accent);color:var(--accent-ink);
+  font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;white-space:nowrap;
+}
+.remote-cursor.laser .arrow{display:none}
+.remote-cursor.laser .tag{display:none}
+.laser-dot{
+  display:none;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;
+  background:radial-gradient(circle,#fff 0,#ff6b6b 35%,rgba(255,45,45,.85) 60%,rgba(255,45,45,0) 78%);
+  box-shadow:0 0 22px 7px rgba(255,45,45,.55);
+}
+.remote-cursor.laser .laser-dot{display:block}
+.own-laser{
+  position:absolute;top:0;left:0;pointer-events:none;z-index:6;will-change:transform;
+  width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;
+  background:radial-gradient(circle,#fff 0,#ff6b6b 35%,rgba(255,45,45,.85) 60%,rgba(255,45,45,0) 78%);
+  box-shadow:0 0 22px 7px rgba(255,45,45,.55);
+}
+.click-ripple{
+  position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;
+  border:3px solid var(--accent);pointer-events:none;z-index:6;
+  animation:ripple .65s ease-out forwards;
+}
+@keyframes ripple{from{transform:scale(.4);opacity:1}to{transform:scale(3.4);opacity:0}}
+.stage-bar{
+  display:flex;align-items:center;gap:8px;padding:10px 14px;
+  background:rgba(10,14,19,.94);border-top:1px solid var(--line);flex-wrap:wrap;
+  padding-bottom:max(10px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+.stage-bar .spacer{flex:1}
+.stage-counter{font-size:13.5px;font-weight:700;color:var(--muted);white-space:nowrap}
+.stage-filename{
+  font-size:13.5px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  max-width:280px;
+}
+.zoom-pct{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--muted);min-width:46px;text-align:center}
+.receive-bar{
+  position:absolute;top:0;left:0;right:0;z-index:20;padding:12px 18px;
+  background:rgba(10,14,19,.92);border-bottom:1px solid var(--line);
+  font-size:14px;font-weight:600;display:flex;align-items:center;gap:14px;
+}
+.receive-bar .track{flex:1;height:8px;border-radius:99px;background:var(--panel2);overflow:hidden}
+.receive-bar .fill{height:100%;background:var(--teal);border-radius:99px;transition:width .2s;width:0%}
+.sound-btn{
+  position:absolute;left:50%;bottom:84px;transform:translateX(-50%);z-index:25;
+  background:var(--accent);color:var(--accent-ink);border:none;border-radius:999px;
+  padding:13px 24px;font-weight:800;font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.5);
+}
+
+/* ---------- viewer ---------- */
+#viewerView{display:flex;flex-direction:column;height:100dvh}
+.viewer-header{
+  display:flex;align-items:center;gap:12px;padding:11px 16px;flex-wrap:wrap;
+  border-bottom:1px solid var(--line);background:rgba(14,20,28,.92);
+}
+.viewer-header .room-info{font-size:14.5px;font-weight:700}
+.viewer-header .room-info .code{font-family:"JetBrains Mono",monospace;color:var(--accent);letter-spacing:.14em}
+.status-pill{
+  display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:800;
+  padding:5px 12px;border-radius:999px;border:1px solid var(--line);color:var(--muted);
+}
+.status-pill .dot{width:8px;height:8px;border-radius:50%;background:var(--faint)}
+.status-pill.ok{color:#8ff0bb;border-color:rgba(61,220,132,.4)}
+.status-pill.ok .dot{background:var(--green)}
+.status-pill.warn{color:#ffd28a;border-color:rgba(255,180,84,.45)}
+.status-pill.warn .dot{background:var(--accent);animation:pulse 1s infinite}
+.status-pill.bad{color:#ffb3b3;border-color:rgba(255,93,93,.45)}
+.status-pill.bad .dot{background:var(--red)}
+.viewer-header .spacer{flex:1}
+.ended-overlay{
+  position:absolute;inset:0;z-index:40;background:rgba(5,8,12,.9);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:30px;gap:12px;
+}
+.ended-overlay h2{margin:0;font-size:27px;font-weight:800}
+.ended-overlay p{color:var(--muted);margin:0 0 10px;font-size:15.5px;line-height:1.55;max-width:440px}
+
+/* ---------- toast ---------- */
+#toast{
+  position:fixed;left:50%;bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translateX(-50%) translateY(20px);z-index:100;opacity:0;pointer-events:none;
+  background:var(--panel2);border:1px solid #35496a;color:var(--text);
+  padding:13px 22px;border-radius:14px;font-size:14.5px;font-weight:600;
+  box-shadow:0 14px 40px rgba(0,0,0,.55);transition:opacity .25s,transform .25s;max-width:92vw;text-align:center;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media(max-width:900px){
+  #presenterView{grid-template-columns:1fr;grid-template-rows:56dvh 1fr;height:100dvh}
+  .sidebar{order:2;border-right:none;border-top:1px solid var(--line)}
+  #pStageWrap{order:1}
+  .stage-filename{max-width:130px}
+  .room-code{font-size:36px}
+}
+@media(prefers-reduced-motion:reduce){
+  .spinner{animation-duration:1.6s}
+  .live-dot,.status-pill.warn .dot{animation:none}
+  .click-ripple{animation-duration:.01s}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= HOME ================= -->
+<main id="homeView">
+  <div class="hero">
+    <span class="live-badge"><span class="live-dot"></span> Apresentação ao vivo</span>
+    <h1>Todo mundo vendo <span class="hl">a mesma tela</span>, ao mesmo tempo</h1>
+    <p>Uma pessoa cria a sala, envia fotos, PDFs, vídeos e arquivos, organiza na ordem que quiser e apresenta em tela cheia. Os demais entram com o código e acompanham ao vivo — o item, o zoom, a rolagem e até o movimento do cursor.</p>
+  </div>
+
+  <div class="home-grid">
+    <section class="home-card">
+      <h2>Criar uma sala</h2>
+      <p class="sub">Você será o apresentador: só você envia arquivos, muda de item e controla a tela.</p>
+      <div class="field">
+        <label for="hostName">Seu nome</label>
+        <input id="hostName" type="text" placeholder="Ex.: Victor" maxlength="40" autocomplete="name">
+      </div>
+      <button class="btn primary" id="createBtn">Criar sala e apresentar</button>
+      <p class="create-status" id="createStatus" role="status"><span class="spinner" aria-hidden="true"></span><span>Preparando a conexão…</span></p>
+    </section>
+
+    <section class="home-card">
+      <h2>Entrar numa sala</h2>
+      <p class="sub">Digite o código que o apresentador mostrar na tela dele e acompanhe ao vivo.</p>
+      <div class="field">
+        <label for="viewerName">Seu nome</label>
+        <input id="viewerName" type="text" placeholder="Ex.: Maria" maxlength="40" autocomplete="name">
+      </div>
+      <div class="field">
+        <label for="joinCode">Código da sala</label>
+        <input id="joinCode" class="code-input" type="text" placeholder="ABC123" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      </div>
+      <button class="btn" id="joinBtn">Entrar e acompanhar</button>
+    </section>
+  </div>
+
+  <div id="homeError" class="hidden" role="alert"></div>
+
+  <div class="how">
+    <div class="step"><div class="num">1</div><div><b>Crie e compartilhe o código</b><span>A sala ganha um código de 6 caracteres. Passe para quem vai assistir — sem senha e sem cadastro.</span></div></div>
+    <div class="step"><div class="num">2</div><div><b>Envie e ordene os arquivos</b><span>Fotos, PDF, vídeo, áudio, texto e outros arquivos. Arraste para mudar a ordem.</span></div></div>
+    <div class="step"><div class="num">3</div><div><b>Apresente em tela cheia</b><span>Os espectadores veem o item atual, o zoom, a rolagem, os cliques e o cursor em tempo real.</span></div></div>
+  </div>
+
+  <p class="notice"><b>A sala existe enquanto o apresentador estiver com esta página aberta.</b><br>
+  Os arquivos vão direto do computador do apresentador para os espectadores (conexão direta entre os computadores) — nada fica salvo em servidor.</p>
+</main>
+
+<!-- ================= PRESENTER ================= -->
+<div id="presenterView" class="hidden">
+  <aside class="sidebar">
+    <div class="side-scroll">
+      <div class="room-card">
+        <div class="lbl">Código da sala</div>
+        <div class="room-code" id="roomCode">------</div>
+        <p class="hint">Passe este código para quem vai assistir. Eles entram por esta mesma página, em “Entrar numa sala”.</p>
+        <div class="room-actions">
+          <button class="btn small" id="copyCodeBtn">Copiar código</button>
+        </div>
+        <div class="viewers-line"><span class="dot"></span><span id="viewersCount">Nenhum espectador ainda</span></div>
+        <div class="viewer-names" id="viewerNames"></div>
+      </div>
+
+      <div class="side-title">Arquivos da apresentação</div>
+      <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Adicionar arquivos">
+        <b>Arraste arquivos para cá</b><br>ou clique para escolher do computador
+        <div class="types">Imagens · PDF · vídeo · áudio · texto · qualquer outro arquivo (até 80 MB cada)</div>
+      </div>
+      <input type="file" id="fileInput" multiple class="hidden">
+      <div class="item-list" id="itemList"></div>
+      <div class="empty-list" id="emptyList">Nenhum arquivo ainda.<br>Adicione fotos, um PDF, um vídeo… e clique num item para apresentá-lo. Arraste os itens ou use as setas para mudar a ordem.</div>
+    </div>
+    <div class="side-footer">
+      <button class="btn primary" id="presentBtn">Apresentar em tela cheia</button>
+      <button class="btn danger" id="endRoomBtn">Encerrar</button>
+    </div>
+  </aside>
+
+  <section class="stage-wrap" id="pStageWrap">
+    <div class="stage-viewport" id="pViewport">
+      <div class="stage-sizer" id="pSizer">
+        <div class="stage-content" id="pContent"></div>
+        <div class="cursor-layer" id="pCursorLayer"></div>
+      </div>
+    </div>
+    <div class="stage-bar">
+      <button class="icon-btn" id="prevBtn" aria-label="Item anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="icon-btn" id="nextBtn" aria-label="Próximo item"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      <span class="stage-counter" id="pCounter">0 de 0</span>
+      <span class="stage-filename" id="pFilename"></span>
+      <div class="spacer"></div>
+      <button class="icon-btn" id="laserBtn" aria-label="Ponteiro laser" title="Ponteiro laser"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+      <button class="icon-btn" id="zoomOutBtn" aria-label="Diminuir zoom">−</button>
+      <span class="zoom-pct" id="zoomPct">100%</span>
+      <button class="icon-btn" id="zoomInBtn" aria-label="Aumentar zoom">+</button>
+      <button class="btn small" id="fitBtn">Ajustar à tela</button>
+      <button class="icon-btn" id="pFsBtn" aria-label="Tela cheia"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    </div>
+  </section>
+</div>
+
+<!-- ================= VIEWER ================= -->
+<div id="viewerView" class="hidden">
+  <header class="viewer-header">
+    <span class="room-info">Sala <span class="code" id="vRoomCode">------</span> <span id="vPresenterName" style="color:var(--muted);font-weight:600"></span></span>
+    <span class="status-pill warn" id="vStatus"><span class="dot"></span><span id="vStatusText">Conectando…</span></span>
+    <div class="spacer"></div>
+    <button class="btn small" id="vFsBtn">Tela cheia</button>
+    <button class="btn small danger" id="vLeaveBtn">Sair</button>
+  </header>
+  <section class="stage-wrap" id="vStageWrap">
+    <div class="receive-bar hidden" id="receiveBar">
+      <span id="receiveText">Recebendo arquivo…</span>
+      <div class="track"><div class="fill" id="receiveFill"></div></div>
+      <span class="mono" id="receivePct">0%</span>
+    </div>
+    <div class="stage-viewport viewer-mode" id="vViewport">
+      <div class="stage-sizer" id="vSizer">
+        <div class="stage-content" id="vContent"></div>
+        <div class="cursor-layer" id="vCursorLayer"></div>
+      </div>
+    </div>
+    <button class="sound-btn hidden" id="soundBtn">Toque para ativar o som</button>
+    <div class="stage-bar">
+      <span class="stage-counter" id="vCounter">Aguardando…</span>
+      <span class="stage-filename" id="vFilename"></span>
+      <div class="spacer"></div>
+      <span style="font-size:12.5px;color:var(--faint)">Você está acompanhando o apresentador ao vivo</span>
+    </div>
+    <div class="ended-overlay hidden" id="endedOverlay">
+      <h2>A apresentação terminou</h2>
+      <p id="endedText">O apresentador encerrou a sala. Para assistir de novo, peça um novo código e entre novamente.</p>
+      <button class="btn primary" id="endedBackBtn">Voltar ao início</button>
+    </div>
+  </section>
+</div>
+
+<div id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ============================================================
+   Apresentação Online ao Vivo
+   Sincronização real entre computadores via WebRTC (PeerJS).
+   O apresentador é o host: o código da sala vira o ID do peer.
+   Arquivos vão direto host -> espectador, em chunks pelo
+   data channel. Nada é salvo em servidor.
+   ============================================================ */
+var PEER_PREFIX = "muse-apresentacao-ao-vivo-v1-";
+var MAX_FILE_BYTES = 80 * 1024 * 1024;
+var CHUNK_BYTES = 64 * 1024;
+var CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function fmtSize(n){
+  if(n<1024) return n+" B";
+  if(n<1024*1024) return (n/1024).toFixed(0)+" KB";
+  if(n<1024*1024*1024) return (n/(1024*1024)).toFixed(1).replace(".",",")+" MB";
+  return (n/(1024*1024*1024)).toFixed(2).replace(".",",")+" GB";
+}
+function uid(){ return "i"+Date.now().toString(36)+Math.random().toString(36).slice(2,9); }
+function makeCode(){
+  var s=""; for(var i=0;i<6;i++) s+=CODE_CHARS[Math.floor(Math.random()*CODE_CHARS.length)];
+  return s;
+}
+var toastTimer=null;
+function toast(msg){
+  var t=$("toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer=setTimeout(function(){t.classList.remove("show");},3400);
+}
+function showHomeError(msg){
+  var e=$("homeError"); e.textContent=msg; e.classList.remove("hidden");
+}
+function kindOf(name,type){
+  type=(type||"").toLowerCase();
+  var ext=(name.split(".").pop()||"").toLowerCase();
+  if(type.indexOf("image/")===0 || ["jpg","jpeg","png","gif","webp","svg","bmp","avif"].indexOf(ext)>=0) return "image";
+  if(type==="application/pdf" || ext==="pdf") return "pdf";
+  if(type.indexOf("video/")===0 || ["mp4","webm","mov","m4v"].indexOf(ext)>=0) return "video";
+  if(type.indexOf("audio/")===0 || ["mp3","wav","ogg","m4a","aac"].indexOf(ext)>=0) return "audio";
+  if(type.indexOf("text/")===0 || ["txt","md","csv","log","json"].indexOf(ext)>=0) return "text";
+  return "file";
+}
+function kindLabel(kind,name){
+  var ext=(name.split(".").pop()||"").toUpperCase().slice(0,5);
+  return {image:"Imagem",pdf:"PDF",video:"Vídeo",audio:"Áudio",text:"Texto",file:ext||"Arquivo"}[kind]||"Arquivo";
+}
+function badgeText(kind,name){
+  var ext=(name.split(".").pop()||"").toUpperCase().slice(0,5);
+  return {image:"IMG",pdf:"PDF",video:"VÍDEO",audio:"ÁUDIO",text:"TXT",file:ext||"ARQ"}[kind]||"ARQ";
+}
+/* base64 de um chunk (confiável em qualquer data channel) */
+function bytesToB64(bytes){
+  var bin="",step=0x8000;
+  for(var i=0;i<bytes.length;i+=step){
+    bin+=String.fromCharCode.apply(null,bytes.subarray(i,Math.min(i+step,bytes.length)));
+  }
+  return btoa(bin);
+}
+function b64ToBytes(b64){
+  var bin=atob(b64),out=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++) out[i]=bin.charCodeAt(i);
+  return out;
+}
+/* pdf.js carrega com defer: o worker é configurado só ao abrir um PDF */
+function ensurePdfWorker(){
+  if(window.pdfjsLib && !pdfjsLib.GlobalWorkerOptions.workerSrc){
+    pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  }
+}
+
+/* ============================================================
+   Stage: área de apresentação (mesma lógica p/ host e viewer)
+   - zoom com escala + sizer p/ scroll real
+   - cursor normalizado em relação ao conteúdo (0..1)
+   - scroll em frações (0..1)
+   ============================================================ */
+function Stage(opts){
+  this.viewport=opts.viewport; this.sizer=opts.sizer; this.content=opts.content;
+  this.cursorLayer=opts.cursorLayer; this.interactive=!!opts.interactive;
+  this.onView=opts.onView||function(){}; this.onClick=opts.onClick||function(){};
+  this.onMedia=opts.onMedia||function(){}; this.onZoomLabel=opts.onZoomLabel||function(){};
+  this.zoom=1; this.item=null; this.mediaEl=null; this.renderToken=0;
+  this.cursor={x:.5,y:.5,visible:false,laser:false};
+  this.baseW=800; this.naturalH=450; this.tx=0; this.ty=0;
+  this.remoteCursor=null; this.ownLaserEl=null;
+  var self=this;
+
+  this.viewport.addEventListener("scroll",function(){ if(self.interactive) self.onView(); },{passive:true});
+  window.addEventListener("resize",function(){ self.resize(); });
+
+  if(this.interactive){
+    this.viewport.addEventListener("pointermove",function(e){
+      var p=self.eventToContent(e);
+      self.cursor.x=p.x; self.cursor.y=p.y; self.cursor.visible=true;
+      self.drawOwnLaser();
+      self.onView();
+    });
+    this.viewport.addEventListener("pointerleave",function(){
+      self.cursor.visible=false; self.drawOwnLaser(); self.onView();
+    });
+    this.viewport.addEventListener("pointerdown",function(e){
+      var p=self.eventToContent(e);
+      self.cursor.x=p.x; self.cursor.y=p.y; self.cursor.visible=true;
+      self.ripple(p.x,p.y);
+      self.onClick(p.x,p.y);
+      /* arrastar para deslocar (pan) — só mouse, e não sobre controles de mídia */
+      if(e.pointerType==="mouse" && e.button===0 && !e.target.closest("button,a,input")){
+        var isMedia=e.target.closest("video,audio");
+        if(!isMedia || self.zoom>1){
+          self._pan={sx:e.clientX,sy:e.clientY,sl:self.viewport.scrollLeft,st:self.viewport.scrollTop,moved:false};
+        }
+      }
+    });
+    window.addEventListener("pointermove",function(e){
+      if(!self._pan) return;
+      var dx=e.clientX-self._pan.sx, dy=e.clientY-self._pan.sy;
+      if(Math.abs(dx)+Math.abs(dy)>3) self._pan.moved=true;
+      self.viewport.scrollLeft=self._pan.sl-dx;
+      self.viewport.scrollTop=self._pan.st-dy;
+    });
+    window.addEventListener("pointerup",function(){ self._pan=null; });
+    this.viewport.addEventListener("wheel",function(e){
+      if(self.item && self.item.kind==="text") return; /* texto: roda rola a página */
+      e.preventDefault();
+      var factor=Math.exp(-e.deltaY*0.0016);
+      self.zoomAt(self.zoom*factor,e);
+    },{passive:false});
+  } else {
+    /* espectador somente-leitura: nada de rolar por conta própria */
+    this.viewport.addEventListener("wheel",function(e){ e.preventDefault(); },{passive:false});
+    this.viewport.addEventListener("touchmove",function(e){
+      if(!e.target.closest("button,a")) e.preventDefault();
+    },{passive:false});
+  }
+}
+Stage.prototype.resize=function(){
+  var w=this.viewport.clientWidth;
+  if(w>0 && Math.abs(w-this.baseW)>2){
+    var f=this.scrollFractions();
+    this.baseW=w;
+    this.content.style.width=w+"px";
+    this.layout();
+    this.applyScrollFractions(f.x,f.y);
+  } else {
+    this.layout();
+  }
+};
+Stage.prototype.layout=function(){
+  var vw=this.viewport.clientWidth||this.baseW;
+  var vh=this.viewport.clientHeight||450;
+  var cw=this.baseW*this.zoom;
+  var ch=Math.max(60,this.naturalH*this.zoom);
+  var sw=Math.max(vw,cw), sh=Math.max(vh,ch);
+  this.tx=(sw-cw)/2;
+  this.ty=(ch<vh)?(vh-ch)/2:0;
+  this.sizer.style.width=sw+"px";
+  this.sizer.style.height=sh+"px";
+  this.content.style.transform="translate("+this.tx+"px,"+this.ty+"px) scale("+this.zoom+")";
+  this.onZoomLabel(this.zoom);
+  this.positionRemoteCursor();
+};
+Stage.prototype.measure=function(){
+  var h=this.content.offsetHeight;
+  if(h>0) this.naturalH=h;
+  this.layout();
+};
+Stage.prototype.scrollFractions=function(){
+  var mx=this.viewport.scrollWidth-this.viewport.clientWidth;
+  var my=this.viewport.scrollHeight-this.viewport.clientHeight;
+  return {x:mx>0?this.viewport.scrollLeft/mx:0, y:my>0?this.viewport.scrollTop/my:0};
+};
+Stage.prototype.applyScrollFractions=function(fx,fy){
+  var mx=this.viewport.scrollWidth-this.viewport.clientWidth;
+  var my=this.viewport.scrollHeight-this.viewport.clientHeight;
+  this.viewport.scrollLeft=(mx>0?fx*mx:0);
+  this.viewport.scrollTop=(my>0?fy*my:0);
+};
+Stage.prototype.setZoom=function(z){
+  z=Math.min(4,Math.max(0.5,z));
+  var f=this.scrollFractions();
+  this.zoom=z; this.layout(); this.applyScrollFractions(f.x,f.y);
+  if(this.interactive) this.onView();
+};
+Stage.prototype.zoomAt=function(z,e){
+  z=Math.min(4,Math.max(0.5,z));
+  if(z===this.zoom) return;
+  var rect=this.viewport.getBoundingClientRect();
+  var ox=e.clientX-rect.left, oy=e.clientY-rect.top;
+  /* ponto do conteúdo sob o cursor, antes do zoom */
+  var cx=(this.viewport.scrollLeft+ox-this.tx)/(this.baseW*this.zoom);
+  var cy=(this.viewport.scrollTop+oy-this.ty)/(Math.max(60,this.naturalH)*this.zoom);
+  this.zoom=z; this.layout();
+  this.viewport.scrollLeft=this.tx+cx*this.baseW*z-ox;
+  this.viewport.scrollTop=this.ty+cy*Math.max(60,this.naturalH)*z-oy;
+  this.onView();
+};
+Stage.prototype.resetView=function(){
+  this.zoom=1; this.layout();
+  this.viewport.scrollLeft=0; this.viewport.scrollTop=0;
+  if(this.interactive) this.onView();
+};
+Stage.prototype.eventToContent=function(e){
+  var rect=this.viewport.getBoundingClientRect();
+  var px=this.viewport.scrollLeft+(e.clientX-rect.left);
+  var py=this.viewport.scrollTop+(e.clientY-rect.top);
+  return {
+    x:Math.min(1,Math.max(0,(px-this.tx)/(this.baseW*this.zoom))),
+    y:Math.min(1,Math.max(0,(py-this.ty)/(Math.max(60,this.naturalH)*this.zoom)))
+  };
+};
+Stage.prototype.contentToPx=function(x,y){
+  return {left:this.tx+x*this.baseW*this.zoom, top:this.ty+y*Math.max(60,this.naturalH)*this.zoom};
+};
+Stage.prototype.getView=function(){
+  var f=this.scrollFractions();
+  return {zoom:this.zoom,sx:f.x,sy:f.y,
+    cursor:{x:this.cursor.x,y:this.cursor.y,visible:this.cursor.visible,laser:this.cursor.laser}};
+};
+Stage.prototype.applyView=function(v){
+  if(!v) return;
+  if(typeof v.zoom==="number" && Math.abs(v.zoom-this.zoom)>0.001){
+    this.zoom=Math.min(4,Math.max(0.5,v.zoom)); this.layout();
+  }
+  if(typeof v.sx==="number") this.applyScrollFractions(v.sx,v.sy||0);
+  if(v.cursor) this.setRemoteCursor(v.cursor);
+};
+Stage.prototype.ensureRemoteCursor=function(){
+  if(this.remoteCursor) return this.remoteCursor;
+  var el=document.createElement("div");
+  el.className="remote-cursor hidden";
+  el.innerHTML='<svg class="arrow" width="24" height="24" viewBox="0 0 24 24"><path d="M4 2 L20 12 L12.5 13.5 L16 21 L12.8 22.4 L9.4 14.8 L4.5 19 Z" fill="#ffb454" stroke="#14100a" stroke-width="1.4"/></svg>'
+    +'<span class="laser-dot"></span><span class="tag"></span>';
+  this.cursorLayer.appendChild(el);
+  this.remoteCursor=el;
+  return el;
+};
+Stage.prototype.setRemoteCursor=function(c,label){
+  var el=this.ensureRemoteCursor();
+  if(label!=null) el.querySelector(".tag").textContent=label;
+  this._remote=c;
+  el.classList.toggle("laser",!!c.laser);
+  el.classList.toggle("hidden",!c.visible);
+  this.positionRemoteCursor();
+};
+Stage.prototype.positionRemoteCursor=function(){
+  if(!this.remoteCursor||!this._remote) return;
+  var p=this.contentToPx(this._remote.x,this._remote.y);
+  this.remoteCursor.style.transform="translate("+p.left+"px,"+p.top+"px)";
+};
+Stage.prototype.setLaser=function(on){
+  this.cursor.laser=on;
+  this.viewport.classList.toggle("laser-on",on);
+  this.drawOwnLaser();
+  this.onView();
+};
+Stage.prototype.drawOwnLaser=function(){
+  if(this.cursor.laser && this.cursor.visible){
+    if(!this.ownLaserEl){
+      this.ownLaserEl=document.createElement("div");
+      this.ownLaserEl.className="own-laser";
+      this.cursorLayer.appendChild(this.ownLaserEl);
+    }
+    var p=this.contentToPx(this.cursor.x,this.cursor.y);
+    this.ownLaserEl.style.transform="translate("+p.left+"px,"+p.top+"px)";
+    this.ownLaserEl.classList.remove("hidden");
+  } else if(this.ownLaserEl){
+    this.ownLaserEl.classList.add("hidden");
+  }
+};
+Stage.prototype.ripple=function(x,y){
+  var p=this.contentToPx(x,y);
+  var el=document.createElement("div");
+  el.className="click-ripple";
+  el.style.left=p.left+"px"; el.style.top=p.top+"px";
+  this.cursorLayer.appendChild(el);
+  setTimeout(function(){ el.remove(); },700);
+};
+/* data: {url, text} já pronto localmente (host: arquivo; viewer: blob recebido) */
+Stage.prototype.render=function(item,data){
+  var self=this;
+  var token=++this.renderToken;
+  this.item=item; this.mediaEl=null;
+  this.baseW=this.viewport.clientWidth||this.baseW;
+  this.content.style.width=this.baseW+"px";
+  this.content.innerHTML="";
+  if(!item){
+    this.content.innerHTML='<div class="stage-placeholder"><div class="big">Nada sendo apresentado ainda</div>'
+      +(this.interactive
+        ? "Adicione arquivos na lista ao lado e clique num deles para começar."
+        : "Aguarde o apresentador escolher um arquivo.")
+      +"</div>";
+    this.naturalH=320; this.layout(); return;
+  }
+  if(!data){
+    this.content.innerHTML='<div class="stage-placeholder"><div class="big">Recebendo “'+esc(item.name)+'”…</div>O arquivo está vindo direto do computador do apresentador.</div>';
+    this.naturalH=320; this.layout(); return;
+  }
+  var kind=item.kind;
+  if(kind==="image"){
+    var img=document.createElement("img");
+    img.className="slide-img"; img.alt=item.name; img.src=data.url; img.draggable=false;
+    img.onload=function(){ if(token===self.renderToken) self.measure(); };
+    this.content.appendChild(img);
+    this.naturalH=Math.round(this.baseW*0.62); this.layout();
+  } else if(kind==="video"){
+    var v=document.createElement("video");
+    v.src=data.url; v.playsInline=true; v.preload="auto";
+    if(this.interactive) v.controls=true;
+    v.addEventListener("loadedmetadata",function(){ if(token===self.renderToken) self.measure(); });
+    this.bindMedia(v);
+    this.content.appendChild(v);
+    this.mediaEl=v;
+    this.naturalH=Math.round(this.baseW*0.5625); this.layout();
+  } else if(kind==="audio"){
+    var card=document.createElement("div"); card.className="file-card";
+    card.innerHTML='<div class="fc-badge">ÁUDIO</div><h3>'+esc(item.name)+'</h3><p>'+fmtSize(item.size)+'</p>';
+    var a=document.createElement("audio");
+    a.src=data.url; a.preload="auto";
+    if(this.interactive) a.controls=true;
+    this.bindMedia(a);
+    card.appendChild(a);
+    this.content.appendChild(card);
+    this.mediaEl=a;
+    this.naturalH=340; this.layout(); this.measure();
+  } else if(kind==="text"){
+    var pre=document.createElement("div");
+    pre.className="text-slide";
+    pre.textContent=data.text!=null?data.text:"";
+    this.content.appendChild(pre);
+    this.measure();
+  } else if(kind==="pdf"){
+    var wrap=document.createElement("div");
+    wrap.className="pdf-pages";
+    wrap.innerHTML='<div class="pdf-loading">Abrindo o PDF…</div>';
+    this.content.appendChild(wrap);
+    this.naturalH=Math.round(this.baseW*1.3); this.layout();
+    this.renderPdf(item,data,wrap,token);
+  } else {
+    var fc=document.createElement("div"); fc.className="file-card";
+    fc.innerHTML='<div class="fc-badge">'+esc(badgeText(kind,item.name))+'</div><h3>'+esc(item.name)+'</h3>'
+      +'<p>'+esc(kindLabel(kind,item.name))+" · "+fmtSize(item.size)+'<br>Este tipo de arquivo não abre na tela de apresentação.</p>';
+    var dl=document.createElement("a");
+    dl.className="btn primary"; dl.href=data.url; dl.download=item.name;
+    dl.textContent="Baixar arquivo";
+    dl.style.textDecoration="none";
+    fc.appendChild(dl);
+    this.content.appendChild(fc);
+    this.naturalH=380; this.layout(); this.measure();
+  }
+};
+Stage.prototype.bindMedia=function(el){
+  var self=this;
+  if(this.interactive){
+    ["play","pause","seeked"].forEach(function(ev){
+      el.addEventListener(ev,function(){
+        self.onMedia({action:ev==="seeked"?"seek":ev,time:el.currentTime,paused:el.paused});
+      });
+    });
+    var last=0;
+    el.addEventListener("timeupdate",function(){
+      var now=Date.now();
+      if(now-last>2000){ last=now; self.onMedia({action:"sync",time:el.currentTime,paused:el.paused}); }
+    });
+  }
+};
+Stage.prototype.applyMedia=function(m){
+  var el=this.mediaEl;
+  if(!el||!m) return;
+  if(typeof m.time==="number" && Math.abs(el.currentTime-m.time)>1.4){
+    try{ el.currentTime=m.time; }catch(e){}
+  }
+  if(m.paused===false && el.paused){
+    var p=el.play();
+    if(p&&p.catch) p.catch(function(){ $("soundBtn").classList.remove("hidden"); });
+  } else if(m.paused===true && !el.paused){
+    el.pause();
+  }
+};
+Stage.prototype.renderPdf=function(item,data,wrap,token){
+  var self=this;
+  function fallback(){
+    if(token!==self.renderToken) return;
+    wrap.innerHTML="";
+    var f=document.createElement("iframe");
+    f.src=data.url+"#toolbar=0&navpanes=0";
+    f.style.cssText="width:100%;height:82vh;border:0;border-radius:6px;background:#fff;pointer-events:none";
+    f.title=item.name;
+    wrap.appendChild(f);
+    self.naturalH=Math.round(self.baseW*0.85); self.layout();
+  }
+  if(!window.pdfjsLib){ fallback(); return; }
+  ensurePdfWorker();
+  pdfjsLib.getDocument(data.url).promise.then(function(pdf){
+    if(token!==self.renderToken) return;
+    wrap.innerHTML="";
+    var chain=Promise.resolve();
+    var renderPage=function(n){
+      return pdf.getPage(n).then(function(page){
+        if(token!==self.renderToken) return;
+        var vp=page.getViewport({scale:1});
+        var scale=1400/vp.width;
+        var viewport=page.getViewport({scale:scale});
+        var canvas=document.createElement("canvas");
+        canvas.width=viewport.width; canvas.height=viewport.height;
+        wrap.appendChild(canvas);
+        self.measure();
+        return page.render({canvasContext:canvas.getContext("2d"),viewport:viewport}).promise;
+      });
+    };
+    for(var i=1;i<=pdf.numPages;i++){
+      (function(n){ chain=chain.then(function(){ return renderPage(n); }); })(i);
+    }
+    chain.then(function(){ if(token===self.renderToken) self.measure(); });
+  }).catch(fallback);
+};
+
+/* ============================================================
+   Estado global
+   ============================================================ */
+var mode=null; /* "host" | "viewer" */
+var peer=null;
+var myName="";
+var roomCode="";
+
+/* host */
+var items=[];            /* [{id,name,type,size,kind}] */
+var localFiles={};       /* id -> {file,url,text} */
+var currentId=null;
+var connections={};      /* peerId -> {conn,name,queue:[],sending:{}} */
+
+/* viewer */
+var vItems=[]; var vCurrentId=null;
+var cache={};            /* id -> {url,text,blob} */
+var transfers={};        /* id -> {meta,chunks:[],got,total} */
+var hostConn=null;
+var reconnectAttempts=0, everConnected=false, viewerClosed=false, reconnectTimer=null;
+var pendingView=null, presenterName="";
+
+var pStage=null, vStage=null;
+var viewSendTimer=null, viewDirty=false;
+
+function currentItem(list,id){
+  for(var i=0;i<list.length;i++) if(list[i].id===id) return list[i];
+  return null;
+}
+function itemIndex(list,id){
+  for(var i=0;i<list.length;i++) if(list[i].id===id) return i;
+  return -1;
+}
+
+/* ============================================================
+   HOST
+   ============================================================ */
+function broadcast(msg){
+  Object.keys(connections).forEach(function(k){
+    var c=connections[k].conn;
+    if(c.open){ try{ c.send(msg); }catch(e){} }
+  });
+}
+function stateMessage(){
+  return {t:"state",presenter:myName,items:items,currentId:currentId,view:pStage.getView()};
+}
+function broadcastState(){ broadcast(stateMessage()); }
+function scheduleViewSend(){
+  viewDirty=true;
+  if(viewSendTimer) return;
+  viewSendTimer=setTimeout(function(){
+    viewSendTimer=null;
+    if(viewDirty && mode==="host"){
+      viewDirty=false;
+      broadcast({t:"view",currentId:currentId,view:pStage.getView()});
+    }
+  },33);
+}
+function updateViewersUI(){
+  var names=Object.keys(connections).map(function(k){return connections[k].name||"Espectador";});
+  $("viewersCount").textContent = names.length===0
+    ? "Nenhum espectador ainda"
+    : names.length+(names.length===1?" espectador conectado":" espectadores conectados");
+  $("viewerNames").textContent=names.join(" · ");
+}
+function renderItemList(){
+  var list=$("itemList");
+  list.innerHTML="";
+  $("emptyList").classList.toggle("hidden",items.length>0);
+  items.forEach(function(item,idx){
+    var row=document.createElement("div");
+    row.className="item"+(item.id===currentId?" current":"");
+    row.draggable=true;
+    row.dataset.id=item.id;
+    var thumb=document.createElement("div"); thumb.className="thumb";
+    if(item.kind==="image" && localFiles[item.id]){
+      var im=document.createElement("img"); im.src=localFiles[item.id].url; im.alt="";
+      thumb.appendChild(im);
+    } else {
+      thumb.textContent=badgeText(item.kind,item.name);
+    }
+    var meta=document.createElement("div"); meta.className="item-meta";
+    meta.innerHTML='<div class="item-name" title="'+esc(item.name)+'">'+esc(item.name)+'</div>'
+      +'<div class="item-sub">'+(idx+1)+". "+esc(kindLabel(item.kind,item.name))+" · "+fmtSize(item.size)
+      +(item.id===currentId?" · <b style='color:var(--accent)'>na tela</b>":"")+"</div>";
+    var btns=document.createElement("div"); btns.className="item-btns";
+    btns.innerHTML='<button class="mini-btn" data-act="up" aria-label="Subir">↑</button>'
+      +'<button class="mini-btn" data-act="down" aria-label="Descer">↓</button>'
+      +'<button class="mini-btn del" data-act="del" aria-label="Remover">✕</button>';
+    row.appendChild(thumb); row.appendChild(meta); row.appendChild(btns);
+    row.addEventListener("click",function(e){
+      var act=e.target.closest("[data-act]");
+      if(act){
+        e.stopPropagation();
+        if(act.dataset.act==="up") moveItem(idx,-1);
+        else if(act.dataset.act==="down") moveItem(idx,1);
+        else if(act.dataset.act==="del") removeItem(item.id);
+        return;
+      }
+      setCurrent(item.id,true);
+    });
+    row.addEventListener("dragstart",function(e){
+      row.classList.add("dragging");
+      e.dataTransfer.setData("text/plain",item.id);
+      e.dataTransfer.effectAllowed="move";
+    });
+    row.addEventListener("dragend",function(){ row.classList.remove("dragging"); });
+    row.addEventListener("dragover",function(e){ e.preventDefault(); row.classList.add("dragover"); });
+    row.addEventListener("dragleave",function(){ row.classList.remove("dragover"); });
+    row.addEventListener("drop",function(e){
+      e.preventDefault(); row.classList.remove("dragover");
+      var dragId=e.dataTransfer.getData("text/plain");
+      reorderTo(dragId,idx);
+    });
+    list.appendChild(row);
+  });
+  updatePresenterBar();
+}
+function updatePresenterBar(){
+  var idx=itemIndex(items,currentId);
+  $("pCounter").textContent=items.length?("Item "+(idx+1)+" de "+items.length):"0 de 0";
+  var it=currentItem(items,currentId);
+  $("pFilename").textContent=it?it.name:"";
+  $("pFilename").title=it?it.name:"";
+}
+function moveItem(idx,dir){
+  var j=idx+dir;
+  if(j<0||j>=items.length) return;
+  var tmp=items[idx]; items[idx]=items[j]; items[j]=tmp;
+  renderItemList(); broadcastState();
+}
+function reorderTo(id,targetIdx){
+  var from=itemIndex(items,id);
+  if(from<0||from===targetIdx) return;
+  var it=items.splice(from,1)[0];
+  items.splice(targetIdx,0,it);
+  renderItemList(); broadcastState();
+}
+function removeItem(id){
+  var idx=itemIndex(items,id);
+  if(idx<0) return;
+  items.splice(idx,1);
+  if(localFiles[id]){ URL.revokeObjectURL(localFiles[id].url); delete localFiles[id]; }
+  if(currentId===id){
+    currentId=items.length?items[Math.min(idx,items.length-1)].id:null;
+    showCurrentOnHost(true);
+  }
+  renderItemList(); broadcastState();
+}
+function setCurrent(id,reset){
+  if(!currentItem(items,id)) return;
+  currentId=id;
+  showCurrentOnHost(reset);
+  renderItemList();
+  broadcastState();
+}
+function showCurrentOnHost(reset){
+  var it=currentItem(items,currentId);
+  var data=it?localFiles[it.id]:null;
+  pStage.render(it,data);
+  if(reset) pStage.resetView();
+  updatePresenterBar();
+}
+function stepItem(dir){
+  if(!items.length) return;
+  var idx=itemIndex(items,currentId);
+  var next=Math.min(items.length-1,Math.max(0,idx+dir));
+  if(next!==idx) setCurrent(items[next].id,true);
+}
+function addFiles(fileList){
+  var added=0, rejected=[];
+  Array.prototype.forEach.call(fileList,function(file){
+    if(file.size>MAX_FILE_BYTES){ rejected.push(file.name); return; }
+    var id=uid();
+    var kind=kindOf(file.name,file.type);
+    var entry={file:file,url:URL.createObjectURL(file),text:null};
+    localFiles[id]=entry;
+    items.push({id:id,name:file.name,type:file.type||"",size:file.size,kind:kind});
+    added++;
+    if(kind==="text"){
+      file.text().then(function(t){
+        entry.text=t;
+        if(currentId===id) showCurrentOnHost(false);
+      });
+    }
+  });
+  if(rejected.length){
+    toast("Arquivo grande demais (limite de 80 MB): "+rejected.join(", "));
+  }
+  if(added){
+    if(!currentId) currentId=items[0].id;
+    showCurrentOnHost(false);
+    renderItemList();
+    broadcastState();
+    toast(added===1?"Arquivo adicionado.":added+" arquivos adicionados.");
+  }
+}
+/* envio de arquivo em chunks p/ um espectador */
+function queueFileFor(entry,id){
+  if(entry.sending[id] || !currentItem(items,id)) return;
+  entry.sending[id]=true;
+  entry.queue.push(id);
+  processQueue(entry);
+}
+function processQueue(entry){
+  if(entry.busy) return;
+  var id=entry.queue.shift();
+  if(!id) return;
+  entry.busy=true;
+  sendFile(entry,id).then(function(){
+    entry.busy=false;
+    delete entry.sending[id];
+    processQueue(entry);
+  }).catch(function(){
+    entry.busy=false;
+    delete entry.sending[id];
+  });
+}
+function waitDrain(conn){
+  return new Promise(function(resolve){
+    (function check(){
+      var dc=conn.dataChannel;
+      if(!conn.open || !dc || dc.bufferedAmount<1024*1024) return resolve();
+      setTimeout(check,40);
+    })();
+  });
+}
+function sendFile(entry,id){
+  var item=currentItem(items,id);
+  var local=localFiles[id];
+  if(!item||!local) return Promise.resolve();
+  return local.file.arrayBuffer().then(function(buf){
+    var total=Math.max(1,Math.ceil(buf.byteLength/CHUNK_BYTES));
+    entry.conn.send({t:"file-start",id:id,name:item.name,type:item.type,size:item.size,kind:item.kind,total:total});
+    var chain=Promise.resolve();
+    for(var i=0;i<total;i++){
+      (function(idx){
+        chain=chain.then(function(){
+          if(!entry.conn.open) throw new Error("closed");
+          var slice=new Uint8Array(buf,idx*CHUNK_BYTES,Math.min(CHUNK_BYTES,buf.byteLength-idx*CHUNK_BYTES));
+          entry.conn.send({t:"chunk",id:id,idx:idx,data:bytesToB64(slice)});
+          return waitDrain(entry.conn);
+        });
+      })(i);
+    }
+    return chain.then(function(){
+      if(entry.conn.open) entry.conn.send({t:"file-done",id:id});
+    });
+  });
+}
+/* ============================================================
+   Criação rápida da sala
+   Antes, a conexão com o broker só começava no clique e sem
+   timeout: se o serviço demorasse, a tela parecia travada.
+   Agora a página pré-conecta em segundo plano já com um código
+   de sala reservado; o clique reaproveita essa conexão (ou a
+   que estiver em andamento) e a sala abre na hora. Se algo
+   travar, cada tentativa tem timeout de 8s e gera um código
+   novo, até 3 tentativas, sempre com status visível.
+   ============================================================ */
+var HOST_TIMEOUT_MS=8000, MAX_HOST_ATTEMPTS=3;
+var candidatePeer=null, candidateCode="", candidateState="idle"; /* idle|connecting|ready|failed */
+var candidateStartedAt=0, pageStartedAt=performance.now();
+var hostRequested=false, hostClickAt=0, hostAttempt=0, hostTimer=null, warmRetries=0;
+
+function logSala(){
+  try{ console.info.apply(console,["[sala]"].concat([].slice.call(arguments))); }catch(e){}
+}
+function setCreateStatus(text,cls,spinning){
+  var el=$("createStatus"); if(!el) return;
+  el.className="create-status"+(cls?" "+cls:"");
+  el.innerHTML=(spinning?'<span class="spinner" aria-hidden="true"></span>':"")
+    +"<span>"+esc(text)+"</span>";
+}
+function setCreatingUI(on,label){
+  var b=$("createBtn");
+  b.disabled=on;
+  b.innerHTML=on
+    ? '<span class="spinner" aria-hidden="true"></span>'+esc(label||"Criando sala…")
+    : esc(label||"Criar sala e apresentar");
+}
+function destroyCandidate(){
+  if(candidatePeer){ try{candidatePeer.destroy();}catch(e){} }
+  candidatePeer=null; candidateState="idle";
+}
+function newCandidate(){
+  destroyCandidate();
+  candidateCode=makeCode();
+  candidateState="connecting";
+  candidateStartedAt=performance.now();
+  var p=new Peer(PEER_PREFIX+candidateCode.toLowerCase(),{debug:0});
+  candidatePeer=p;
+  p.on("open",function(){
+    if(p!==candidatePeer) return;
+    candidateState="ready";
+    logSala("conexão pronta em "+Math.round(performance.now()-candidateStartedAt)
+      +" ms (código "+candidateCode+", "
+      +Math.round(performance.now()-pageStartedAt)+" ms desde a abertura da página)");
+    if(hostRequested) enterHost();
+    else if(!mode) setCreateStatus("Conexão pronta — a sala abre na hora ao clicar.","ok",false);
+  });
+  p.on("connection",function(conn){ attachViewerConnection(p,conn); });
+  p.on("error",function(err){ onCandidateError(p,err); });
+  p.on("disconnected",function(){
+    if(p!==candidatePeer || p.destroyed) return;
+    if(candidateState==="ready") candidateState="connecting";
+    if(mode==="host") toast("Conexão com o serviço caiu; reconectando…");
+    else if(!hostRequested) setCreateStatus("Reconectando… você já pode clicar em criar sala.","warn",true);
+    setTimeout(function(){
+      if(p===candidatePeer && !p.destroyed && p.disconnected){
+        try{ p.reconnect(); }catch(e){}
+      }
+    },800);
+  });
+  return p;
+}
+function startWarmup(){
+  if(mode || hostRequested || candidatePeer) return;
+  if(typeof Peer==="undefined") return;
+  setCreateStatus("Preparando a conexão…","",true);
+  logSala("pré-conectando ao serviço de sinalização em segundo plano…");
+  newCandidate();
+}
+function onCandidateError(p,err){
+  if(p!==candidatePeer) return;
+  var type=err&&err.type;
+  logSala("erro de conexão:",type||err);
+  if(mode==="host"){
+    if(type==="network"||type==="server-error"||type==="socket-error"||type==="disconnected")
+      toast("Problema de conexão com o serviço de sinalização. Verifique sua internet.");
+    return;
+  }
+  if(type==="unavailable-id"){
+    /* código já em uso: gera outro automaticamente, sem travar */
+    destroyCandidate();
+    if(hostRequested) retryHost("código já em uso");
+    else if(warmRetries<6){ warmRetries++; startWarmup(); }
+    return;
+  }
+  if(type==="network"||type==="server-error"||type==="socket-error"
+     ||type==="browser-incompatible"||type==="ssl-unavailable"){
+    destroyCandidate();
+    if(hostRequested) retryHost("serviço indisponível");
+    else{
+      candidateState="failed";
+      setCreateStatus("A conexão está demorando. Você já pode clicar em criar sala — tentaremos de novo na hora.","warn",false);
+      if(warmRetries<2){ warmRetries++; setTimeout(startWarmup,5000); }
+    }
+  }
+}
+function armHostTimeout(){
+  clearTimeout(hostTimer);
+  hostTimer=setTimeout(function(){
+    if(!hostRequested || mode==="host") return;
+    logSala("tentativa "+hostAttempt+" passou de "+HOST_TIMEOUT_MS+" ms; gerando novo código…");
+    destroyCandidate();
+    retryHost("tempo esgotado");
+  },HOST_TIMEOUT_MS);
+}
+function retryHost(reason){
+  if(hostAttempt>=MAX_HOST_ATTEMPTS){ giveUpHost(); return; }
+  hostAttempt++;
+  setCreatingUI(true,"Criando sala…");
+  setCreateStatus("A conexão demorou ("+reason+"). Tentando de novo com um novo código — tentativa "
+    +hostAttempt+" de "+MAX_HOST_ATTEMPTS+"…","warn",true);
+  newCandidate();
+  armHostTimeout();
+}
+function giveUpHost(){
+  clearTimeout(hostTimer);
+  hostRequested=false;
+  setCreatingUI(false,"Tentar novamente");
+  setCreateStatus("Não foi possível criar a sala agora.","warn",false);
+  showHomeError("O serviço de conexão ao vivo está indisponível ou a sua internet caiu. Verifique a conexão e clique em “Tentar novamente”.");
+  logSala("falha ao criar a sala após "+MAX_HOST_ATTEMPTS+" tentativas");
+  warmRetries=0;
+  setTimeout(startWarmup,3000); /* deixa a próxima tentativa já pré-conectada */
+}
+function requestHost(){
+  hostRequested=true; hostClickAt=performance.now(); hostAttempt=1;
+  $("homeError").classList.add("hidden");
+  setCreatingUI(true,"Criando sala…");
+  if(candidateState==="ready" && candidatePeer){ enterHost(); return; }
+  if(candidatePeer && candidateState==="connecting"
+     && performance.now()-candidateStartedAt<=HOST_TIMEOUT_MS){
+    /* reaproveita a pré-conexão em andamento em vez de abrir outra */
+    setCreateStatus("Criando sala… aproveitando a conexão já iniciada.","",true);
+    armHostTimeout();
+    return;
+  }
+  /* sem pré-conexão aproveitável (ou travada há muito tempo): nova agora */
+  setCreateStatus("Criando sala… conectando ao serviço ao vivo.","",true);
+  newCandidate();
+  armHostTimeout();
+}
+function enterHost(){
+  clearTimeout(hostTimer);
+  hostRequested=false;
+  mode="host";
+  peer=candidatePeer;
+  roomCode=candidateCode;
+  logSala("sala "+roomCode+" pronta: "+Math.round(performance.now()-hostClickAt)
+    +" ms do clique até abrir (tentativa "+hostAttempt+")");
+  $("roomCode").textContent=roomCode;
+  $("homeView").classList.add("hidden");
+  $("presenterView").classList.remove("hidden");
+  renderItemList();
+  showCurrentOnHost(true);
+  setTimeout(function(){ pStage.resize(); },60);
+  toast("Sala criada! Passe o código "+roomCode+" para quem vai assistir.");
+}
+function attachViewerConnection(p,conn){
+  if(mode!=="host" || p!==peer){ try{conn.close();}catch(e){} return; }
+    var entry={conn:conn,name:"Espectador",queue:[],sending:{},busy:false};
+    connections[conn.peer]=entry;
+    conn.on("open",function(){
+      conn.send(stateMessage());
+      updateViewersUI();
+    });
+    conn.on("data",function(msg){
+      if(!msg||typeof msg!=="object") return;
+      if(msg.t==="hello"){
+        entry.name=(msg.name||"Espectador").slice(0,40);
+        updateViewersUI();
+        conn.send(stateMessage());
+      } else if(msg.t==="need" && Array.isArray(msg.ids)){
+        msg.ids.forEach(function(id){ queueFileFor(entry,id); });
+      }
+    });
+    var drop=function(){
+      if(connections[conn.peer]===entry){
+        delete connections[conn.peer];
+        updateViewersUI();
+      }
+    };
+    conn.on("close",drop);
+    conn.on("error",drop);
+}
+function endRoom(){
+  broadcast({t:"ended"});
+  setTimeout(function(){
+    Object.keys(connections).forEach(function(k){ try{connections[k].conn.close();}catch(e){} });
+    connections={};
+    if(peer){ try{peer.destroy();}catch(e){} peer=null; }
+    location.reload();
+  },250);
+}
+
+/* ============================================================
+   VIEWER
+   ============================================================ */
+function setViewerStatus(cls,text){
+  var pill=$("vStatus");
+  pill.className="status-pill "+cls;
+  $("vStatusText").textContent=text;
+}
+function updateViewerBar(){
+  var idx=itemIndex(vItems,vCurrentId);
+  $("vCounter").textContent=vItems.length
+    ? (idx>=0?("Item "+(idx+1)+" de "+vItems.length):vItems.length+" itens")
+    : "Aguardando arquivos…";
+  var it=currentItem(vItems,vCurrentId);
+  $("vFilename").textContent=it?it.name:"";
+  $("vFilename").title=it?it.name:"";
+}
+function showCurrentOnViewer(){
+  var it=currentItem(vItems,vCurrentId);
+  var data=it?cache[it.id]:null;
+  vStage.render(it,data||null);
+  if(pendingView){ vStage.applyView(pendingView); }
+  updateViewerBar();
+}
+function requestMissing(){
+  if(!hostConn||!hostConn.open) return;
+  var missing=vItems.filter(function(it){ return !cache[it.id] && !transfers[it.id]; })
+    .sort(function(a,b){ return (b.id===vCurrentId)-(a.id===vCurrentId); })
+    .map(function(it){ return it.id; });
+  if(missing.length) hostConn.send({t:"need",ids:missing});
+}
+function applyState(msg){
+  presenterName=msg.presenter||"";
+  $("vPresenterName").textContent=presenterName?("· apresentado por "+presenterName):"";
+  var oldCurrent=vCurrentId;
+  vItems=msg.items||[];
+  vCurrentId=msg.currentId||null;
+  /* limpa cache de itens removidos */
+  var valid={};
+  vItems.forEach(function(it){ valid[it.id]=true; });
+  Object.keys(cache).forEach(function(id){
+    if(!valid[id]){ URL.revokeObjectURL(cache[id].url); delete cache[id]; }
+  });
+  Object.keys(transfers).forEach(function(id){ if(!valid[id]) delete transfers[id]; });
+  if(msg.view) pendingView=msg.view;
+  if(vCurrentId!==oldCurrent || !vStage.item || vStage.item.id!==vCurrentId){
+    showCurrentOnViewer();
+  } else {
+    updateViewerBar();
+    if(pendingView) vStage.applyView(pendingView);
+  }
+  if(pendingView && pendingView.cursor){
+    vStage.setRemoteCursor(pendingView.cursor,presenterName||"Apresentador");
+  }
+  requestMissing();
+}
+function onFileStart(msg){
+  transfers[msg.id]={meta:msg,chunks:new Array(msg.total),got:0,total:msg.total};
+  updateReceiveBar(msg.name,0);
+}
+function onChunk(msg){
+  var tr=transfers[msg.id];
+  if(!tr) return;
+  if(!tr.chunks[msg.idx]){
+    tr.chunks[msg.idx]=b64ToBytes(msg.data);
+    tr.got++;
+  }
+  updateReceiveBar(tr.meta.name,Math.round(tr.got/tr.total*100));
+}
+function onFileDone(msg){
+  var tr=transfers[msg.id];
+  if(!tr) return;
+  delete transfers[msg.id];
+  var blob=new Blob(tr.chunks,{type:tr.meta.type||"application/octet-stream"});
+  var entry={url:URL.createObjectURL(blob),text:null,blob:blob};
+  cache[msg.id]=entry;
+  hideReceiveBarIfIdle();
+  if(tr.meta.kind==="text"){
+    blob.text().then(function(t){
+      entry.text=t;
+      if(vCurrentId===msg.id) showCurrentOnViewer();
+    });
+  }
+  if(vCurrentId===msg.id) showCurrentOnViewer();
+  requestMissing();
+}
+function updateReceiveBar(name,pct){
+  $("receiveBar").classList.remove("hidden");
+  $("receiveText").textContent="Recebendo “"+name+"”…";
+  $("receiveFill").style.width=pct+"%";
+  $("receivePct").textContent=pct+"%";
+}
+function hideReceiveBarIfIdle(){
+  if(Object.keys(transfers).length===0) $("receiveBar").classList.add("hidden");
+}
+function connectViewer(){
+  if(viewerClosed) return;
+  setViewerStatus("warn",everConnected?"Reconectando…":"Conectando…");
+  peer=new Peer();
+  var settled=false;
+  peer.on("open",function(){
+    hostConn=peer.connect(PEER_PREFIX+roomCode.toLowerCase(),{reliable:true});
+    hostConn.on("open",function(){
+      settled=true; everConnected=true; reconnectAttempts=0;
+      setViewerStatus("ok","Conectado · ao vivo");
+      $("endedOverlay").classList.add("hidden");
+      transfers={}; /* transferência interrompida recomeça do zero */
+      hideReceiveBarIfIdle();
+      hostConn.send({t:"hello",name:myName,have:Object.keys(cache)});
+      requestMissing();
+    });
+    hostConn.on("data",function(msg){
+      if(!msg||typeof msg!=="object") return;
+      if(msg.t==="state") applyState(msg);
+      else if(msg.t==="view"){
+        pendingView=msg.view;
+        if(msg.currentId && msg.currentId!==vCurrentId){
+          vCurrentId=msg.currentId;
+          showCurrentOnViewer();
+          requestMissing();
+        } else if(msg.view){
+          vStage.applyView(msg.view);
+          if(msg.view.cursor) vStage.setRemoteCursor(msg.view.cursor,presenterName||"Apresentador");
+        }
+      }
+      else if(msg.t==="click") vStage.ripple(msg.x,msg.y);
+      else if(msg.t==="media") vStage.applyMedia(msg.media);
+      else if(msg.t==="file-start") onFileStart(msg);
+      else if(msg.t==="chunk") onChunk(msg);
+      else if(msg.t==="file-done") onFileDone(msg);
+      else if(msg.t==="ended") showEnded("O apresentador encerrou a sala.");
+    });
+    hostConn.on("close",function(){ scheduleReconnect(); });
+    hostConn.on("error",function(){ scheduleReconnect(); });
+  });
+  peer.on("error",function(err){
+    if(viewerClosed) return;
+    if(err && err.type==="peer-unavailable"){
+      if(!everConnected && reconnectAttempts>=2){
+        setViewerStatus("bad","Sala não encontrada");
+        showEnded("Não encontramos a sala "+roomCode+". Confira o código com o apresentador — a sala só existe enquanto ele estiver com a página aberta.");
+        viewerClosed=true;
+        return;
+      }
+      scheduleReconnect();
+    } else if(err && (err.type==="network"||err.type==="server-error"||err.type==="socket-error"||err.type==="disconnected")){
+      scheduleReconnect();
+    }
+  });
+  peer.on("disconnected",function(){ scheduleReconnect(); });
+}
+function scheduleReconnect(){
+  if(viewerClosed || reconnectTimer) return;
+  reconnectAttempts++;
+  var max=everConnected?8:3;
+  if(reconnectAttempts>max){
+    setViewerStatus("bad","Conexão encerrada");
+    showEnded(everConnected
+      ? "A conexão com o apresentador caiu e não foi possível reconectar. A apresentação pode ter terminado."
+      : "Não foi possível entrar na sala "+roomCode+". Confira o código e tente de novo.");
+    viewerClosed=true;
+    return;
+  }
+  setViewerStatus("warn","Reconectando… (tentativa "+reconnectAttempts+")");
+  reconnectTimer=setTimeout(function(){
+    reconnectTimer=null;
+    try{ if(hostConn) hostConn.close(); }catch(e){}
+    try{ if(peer) peer.destroy(); }catch(e){}
+    hostConn=null; peer=null;
+    connectViewer();
+  },Math.min(1000*reconnectAttempts,4000));
+}
+function showEnded(text){
+  $("endedText").textContent=text+" Para assistir de novo, peça um novo código e entre novamente.";
+  $("endedOverlay").classList.remove("hidden");
+  setViewerStatus("bad","Apresentação encerrada");
+}
+function startViewer(){
+  /* espectador não usa a sala pré-conectada: libera o código reservado */
+  clearTimeout(hostTimer); hostRequested=false;
+  destroyCandidate();
+  mode="viewer";
+  viewerClosed=false; everConnected=false; reconnectAttempts=0;
+  $("vRoomCode").textContent=roomCode;
+  $("homeView").classList.add("hidden");
+  $("viewerView").classList.remove("hidden");
+  vStage.render(null,null);
+  setTimeout(function(){ vStage.resize(); },60);
+  connectViewer();
+}
+
+/* ============================================================
+   Ligação da interface
+   ============================================================ */
+function initStages(){
+  pStage=new Stage({
+    viewport:$("pViewport"),sizer:$("pSizer"),content:$("pContent"),cursorLayer:$("pCursorLayer"),
+    interactive:true,
+    onView:scheduleViewSend,
+    onClick:function(x,y){ broadcast({t:"click",x:x,y:y}); },
+    onMedia:function(m){ broadcast({t:"media",media:m}); },
+    onZoomLabel:function(z){ $("zoomPct").textContent=Math.round(z*100)+"%"; }
+  });
+  vStage=new Stage({
+    viewport:$("vViewport"),sizer:$("vSizer"),content:$("vContent"),cursorLayer:$("vCursorLayer"),
+    interactive:false
+  });
+}
+function toggleFullscreen(el){
+  if(document.fullscreenElement){ document.exitFullscreen().catch(function(){}); }
+  else if(el.requestFullscreen){ el.requestFullscreen().catch(function(){ toast("Tela cheia não disponível neste navegador."); }); }
+  setTimeout(function(){ if(pStage)pStage.resize(); if(vStage)vStage.resize(); },350);
+}
+document.addEventListener("fullscreenchange",function(){
+  setTimeout(function(){ if(pStage)pStage.resize(); if(vStage)vStage.resize(); },120);
+});
+
+function checkSupport(){
+  if(!window.RTCPeerConnection){
+    showHomeError("Este navegador não suporta WebRTC, necessário para a apresentação ao vivo. Tente um navegador atualizado (Chrome, Edge, Firefox ou Safari recente).");
+    return false;
+  }
+  return true;
+}
+/* Se o CDN principal do PeerJS falhar, tenta o reserva em vez de
+   deixar a página esperando para sempre. */
+var peerJsWaiters=null;
+function ensurePeerJS(cb){
+  if(typeof Peer!=="undefined"){ cb(true); return; }
+  if(peerJsWaiters){ peerJsWaiters.push(cb); return; }
+  peerJsWaiters=[cb];
+  var done=function(ok){
+    if(!peerJsWaiters) return;
+    var q=peerJsWaiters; peerJsWaiters=null;
+    q.forEach(function(f){ f(ok && typeof Peer!=="undefined"); });
+  };
+  var s=document.createElement("script");
+  s.src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js";
+  s.onload=function(){ done(true); };
+  s.onerror=function(){ done(false); };
+  document.head.appendChild(s);
+  setTimeout(function(){ done(false); },10000);
+}
+function peerLoadFailed(){
+  setCreatingUI(false,"Tentar novamente");
+  setCreateStatus("Não foi possível carregar o componente de conexão.","warn",false);
+  showHomeError("Não foi possível carregar o componente de conexão ao vivo. Verifique sua internet e clique em “Tentar novamente” ou recarregue a página.");
+}
+
+document.addEventListener("DOMContentLoaded",function(){
+  initStages();
+  if(!window.RTCPeerConnection) checkSupport();
+  /* pré-conexão em segundo plano: o clique em criar sala fica instantâneo */
+  ensurePeerJS(function(ok){
+    if(ok) startWarmup();
+    else peerLoadFailed();
+  });
+
+  $("createBtn").addEventListener("click",function(){
+    if(!checkSupport()) return;
+    myName=$("hostName").value.trim()||"Apresentador";
+    if(typeof Peer==="undefined"){
+      setCreatingUI(true,"Carregando conexão…");
+      setCreateStatus("Carregando o componente de conexão…","",true);
+      ensurePeerJS(function(ok){ if(ok) requestHost(); else peerLoadFailed(); });
+      return;
+    }
+    requestHost();
+  });
+  $("joinBtn").addEventListener("click",function(){
+    if(!checkSupport()) return;
+    var code=$("joinCode").value.trim().toUpperCase().replace(/[^A-Z0-9]/g,"");
+    if(code.length!==6){
+      showHomeError("Digite o código da sala com 6 caracteres, exatamente como o apresentador mostrou.");
+      $("joinCode").focus();
+      return;
+    }
+    myName=$("viewerName").value.trim()||"Espectador";
+    roomCode=code;
+    $("homeError").classList.add("hidden");
+    if(typeof Peer==="undefined"){
+      var jb=$("joinBtn");
+      jb.disabled=true; jb.textContent="Carregando conexão…";
+      ensurePeerJS(function(ok){
+        jb.disabled=false; jb.textContent="Entrar e acompanhar";
+        if(ok) startViewer();
+        else showHomeError("Não foi possível carregar o componente de conexão ao vivo. Verifique sua internet e tente de novo.");
+      });
+      return;
+    }
+    startViewer();
+  });
+  $("joinCode").addEventListener("keydown",function(e){ if(e.key==="Enter") $("joinBtn").click(); });
+  $("hostName").addEventListener("keydown",function(e){ if(e.key==="Enter") $("createBtn").click(); });
+  $("viewerName").addEventListener("keydown",function(e){ if(e.key==="Enter") $("joinCode").focus(); });
+
+  /* upload */
+  var dz=$("dropzone"), fi=$("fileInput");
+  dz.addEventListener("click",function(){ fi.click(); });
+  dz.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); fi.click(); } });
+  fi.addEventListener("change",function(){ addFiles(fi.files); fi.value=""; });
+  ["dragenter","dragover"].forEach(function(ev){
+    dz.addEventListener(ev,function(e){ e.preventDefault(); dz.classList.add("drag"); });
+  });
+  ["dragleave","drop"].forEach(function(ev){
+    dz.addEventListener(ev,function(e){ e.preventDefault(); dz.classList.remove("drag"); });
+  });
+  dz.addEventListener("drop",function(e){
+    if(e.dataTransfer && e.dataTransfer.files.length) addFiles(e.dataTransfer.files);
+  });
+  /* arrastar arquivo para qualquer lugar da tela do apresentador */
+  document.addEventListener("dragover",function(e){ if(mode==="host") e.preventDefault(); });
+  document.addEventListener("drop",function(e){
+    if(mode==="host" && e.dataTransfer && e.dataTransfer.files.length && !dz.contains(e.target)){
+      e.preventDefault(); addFiles(e.dataTransfer.files);
+    }
+  });
+
+  $("copyCodeBtn").addEventListener("click",function(){
+    function done(){ toast("Código "+roomCode+" copiado."); }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(roomCode).then(done).catch(function(){ fallbackCopy(); });
+    } else fallbackCopy();
+    function fallbackCopy(){
+      var ta=document.createElement("textarea");
+      ta.value=roomCode; document.body.appendChild(ta);
+      ta.select();
+      try{ document.execCommand("copy"); done(); }
+      catch(e){ toast("Código da sala: "+roomCode); }
+      ta.remove();
+    }
+  });
+  $("presentBtn").addEventListener("click",function(){ toggleFullscreen($("pStageWrap")); });
+  $("pFsBtn").addEventListener("click",function(){ toggleFullscreen($("pStageWrap")); });
+  $("endRoomBtn").addEventListener("click",endRoom);
+  $("prevBtn").addEventListener("click",function(){ stepItem(-1); });
+  $("nextBtn").addEventListener("click",function(){ stepItem(1); });
+  $("zoomInBtn").addEventListener("click",function(){ pStage.setZoom(pStage.zoom*1.25); });
+  $("zoomOutBtn").addEventListener("click",function(){ pStage.setZoom(pStage.zoom/1.25); });
+  $("fitBtn").addEventListener("click",function(){ pStage.resetView(); });
+  $("laserBtn").addEventListener("click",function(){
+    var on=!pStage.cursor.laser;
+    pStage.setLaser(on);
+    $("laserBtn").classList.toggle("on",on);
+    toast(on?"Ponteiro laser ligado.":"Ponteiro laser desligado.");
+  });
+
+  $("vFsBtn").addEventListener("click",function(){ toggleFullscreen($("vStageWrap")); });
+  $("vLeaveBtn").addEventListener("click",function(){ location.reload(); });
+  $("endedBackBtn").addEventListener("click",function(){ location.reload(); });
+  $("soundBtn").addEventListener("click",function(){
+    $("soundBtn").classList.add("hidden");
+    if(vStage.mediaEl){ vStage.mediaEl.muted=false; vStage.mediaEl.play().catch(function(){}); }
+  });
+
+  document.addEventListener("keydown",function(e){
+    if(mode!=="host") return;
+    var tag=(e.target.tagName||"").toLowerCase();
+    if(tag==="input"||tag==="textarea") return;
+    if(e.key==="ArrowRight"||e.key===" "){ e.preventDefault(); stepItem(1); }
+    else if(e.key==="ArrowLeft"){ e.preventDefault(); stepItem(-1); }
+    else if(e.key==="+"||e.key==="="){ pStage.setZoom(pStage.zoom*1.25); }
+    else if(e.key==="-"){ pStage.setZoom(pStage.zoom/1.25); }
+    else if(e.key==="0"){ pStage.resetView(); }
+    /* Esc sai da tela cheia pelo próprio navegador */
+  });
+
+  window.addEventListener("beforeunload",function(){
+    if(mode==="host") broadcast({t:"ended"});
+  });
+});
+</script>
+</body>
+</html>
