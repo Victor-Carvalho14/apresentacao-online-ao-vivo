@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
-<title>Apresentação Online ao Vivo</title>
+<title>SALLO APRESENTATIONS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
@@ -76,18 +76,10 @@ button{min-height:40px;cursor:pointer}
 
 /* ---------- home ---------- */
 #homeView{max-width:1060px;margin:0 auto;padding:44px 20px 60px}
-.hero{text-align:center;margin:18px auto 34px;max-width:720px}
-.live-badge{
-  display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;
-  letter-spacing:.14em;text-transform:uppercase;color:var(--teal);
-  border:1px solid rgba(45,212,191,.35);border-radius:999px;padding:6px 14px;
-  background:rgba(45,212,191,.07);
-}
-.live-dot{width:8px;height:8px;border-radius:50%;background:var(--red);animation:pulse 1.6s infinite}
+.hero{text-align:center;margin:26px auto 38px;max-width:920px}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
-.hero h1{font-size:clamp(30px,5.4vw,50px);line-height:1.08;margin:18px 0 12px;font-weight:800;letter-spacing:-.02em}
-.hero h1 .hl{color:var(--accent)}
-.hero p{color:var(--muted);font-size:16.5px;line-height:1.55;margin:0}
+.hero h1{font-size:clamp(25px,5.6vw,54px);line-height:1.05;margin:0;font-weight:800;letter-spacing:.03em;white-space:nowrap}
+.hero .byline{color:var(--accent);font-size:clamp(16px,2.6vw,21px);font-weight:700;letter-spacing:.04em;margin:12px 0 0}
 .home-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .home-card{
   background:linear-gradient(180deg,var(--panel2),var(--panel));
@@ -197,6 +189,17 @@ button{min-height:40px;cursor:pointer}
 .stage-viewport{flex:1;overflow:auto;position:relative;min-height:0;scrollbar-color:#2c3d55 transparent}
 .stage-viewport.viewer-mode{overflow:hidden;cursor:none}
 .stage-viewport.laser-on{cursor:none}
+.stage-viewport.tool-draw{cursor:crosshair;touch-action:none}
+.stage-viewport.tool-text{cursor:text;touch-action:none}
+.stage-viewport.tool-erase{cursor:cell;touch-action:none}
+.stage-viewport.panning{cursor:grabbing!important}
+.stage-viewport.panning *{cursor:grabbing!important}
+.ann-layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4;overflow:visible}
+.ann-text-input{
+  position:absolute;z-index:8;background:rgba(5,8,12,.55);border:1.5px dashed var(--accent);
+  border-radius:6px;padding:2px 8px;outline:none;font-family:"Manrope",system-ui,sans-serif;
+  font-weight:800;min-width:180px;max-width:70%;
+}
 .stage-sizer{position:relative;margin:0 auto}
 .stage-content{position:absolute;top:0;left:0;transform-origin:0 0}
 .stage-content img.slide-img{display:block;width:100%;height:auto;border-radius:4px}
@@ -263,6 +266,40 @@ button{min-height:40px;cursor:pointer}
   max-width:280px;
 }
 .zoom-pct{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--muted);min-width:46px;text-align:center}
+.nav-hint{font-size:12px;color:var(--faint);white-space:nowrap}
+/* ---------- annotation toolbar (presenter, bottom) ---------- */
+.ann-bar{
+  display:flex;align-items:center;gap:6px;padding:8px 12px;flex-wrap:wrap;
+  background:rgba(13,19,27,.97);border-top:1px solid var(--line);
+  padding-bottom:max(8px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+.ann-bar .sep{width:1px;height:26px;background:var(--line);margin:0 4px;flex:none}
+.tool-btn{
+  display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:6px 10px;
+  border-radius:10px;border:1px solid transparent;background:transparent;color:var(--muted);
+  font-size:13px;font-weight:700;
+}
+.tool-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.tool-btn:hover{background:var(--panel2);color:var(--text)}
+.tool-btn.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.swatch{
+  width:26px;height:26px;min-width:26px;min-height:26px;border-radius:50%;padding:0;
+  border:2px solid rgba(255,255,255,.25);flex:none;
+}
+.swatch.on{border-color:#fff;box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent)}
+.color-pick{
+  width:30px;height:30px;min-width:30px;padding:0;border:1px solid var(--line);
+  border-radius:9px;background:var(--panel2);cursor:pointer;flex:none;
+}
+.ann-size{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12.5px;font-weight:700}
+.ann-size input[type=range]{width:110px;accent-color:var(--accent)}
+.ann-size .size-val{font-family:"JetBrains Mono",monospace;font-size:12.5px;min-width:34px;color:var(--text)}
+@media(max-width:900px){
+  .nav-hint{display:none}
+  .tool-btn span{display:none}
+  .tool-btn{padding:6px 8px}
+  .ann-size input[type=range]{width:74px}
+}
 .receive-bar{
   position:absolute;top:0;left:0;right:0;z-index:20;padding:12px 18px;
   background:rgba(10,14,19,.92);border-bottom:1px solid var(--line);
@@ -333,9 +370,8 @@ button{min-height:40px;cursor:pointer}
 <!-- ================= HOME ================= -->
 <main id="homeView">
   <div class="hero">
-    <span class="live-badge"><span class="live-dot"></span> Apresentação ao vivo</span>
-    <h1>Todo mundo vendo <span class="hl">a mesma tela</span>, ao mesmo tempo</h1>
-    <p>Uma pessoa cria a sala, envia fotos, PDFs, vídeos e arquivos, organiza na ordem que quiser e apresenta em tela cheia. Os demais entram com o código e acompanham ao vivo — o item, o zoom, a rolagem e até o movimento do cursor.</p>
+    <h1>SALLO APRESENTATIONS</h1>
+    <p class="byline">by: Engenharia de Processos</p>
   </div>
 
   <div class="home-grid">
@@ -411,6 +447,7 @@ button{min-height:40px;cursor:pointer}
     <div class="stage-viewport" id="pViewport">
       <div class="stage-sizer" id="pSizer">
         <div class="stage-content" id="pContent"></div>
+        <svg class="ann-layer" id="pAnnLayer" preserveAspectRatio="none" aria-hidden="true"></svg>
         <div class="cursor-layer" id="pCursorLayer"></div>
       </div>
     </div>
@@ -426,6 +463,30 @@ button{min-height:40px;cursor:pointer}
       <button class="icon-btn" id="zoomInBtn" aria-label="Aumentar zoom">+</button>
       <button class="btn small" id="fitBtn">Ajustar à tela</button>
       <button class="icon-btn" id="pFsBtn" aria-label="Tela cheia"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      <span class="nav-hint">Botão direito: mover &nbsp;•&nbsp; Scroll: rolar &nbsp;•&nbsp; Ctrl+scroll: zoom</span>
+    </div>
+    <div class="ann-bar" id="annBar" role="toolbar" aria-label="Ferramentas de anotação">
+      <button class="tool-btn on" data-tool="cursor" title="Cursor / navegar"><svg viewBox="0 0 24 24"><path d="M5 3l14 8-6.5 1.5L15 19l-3 1.2-2.4-6.3L5 18z"/></svg><span>Cursor</span></button>
+      <button class="tool-btn" data-tool="pen" title="Caneta"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 013 3L8 19z"/><path d="M14.5 6.5l3 3"/></svg><span>Caneta</span></button>
+      <button class="tool-btn" data-tool="highlighter" title="Marca-texto"><svg viewBox="0 0 24 24"><path d="M9 11l-4.5 8.5h7L14 15"/><path d="M13 4l7 7-5 2-4-4z"/><path d="M4 21h16"/></svg><span>Marca-texto</span></button>
+      <span class="sep"></span>
+      <button class="tool-btn" data-tool="line" title="Linha"><svg viewBox="0 0 24 24"><path d="M4 20L20 4"/></svg><span>Linha</span></button>
+      <button class="tool-btn" data-tool="arrow" title="Seta"><svg viewBox="0 0 24 24"><path d="M4 20L19 5"/><path d="M11 5h8v8"/></svg><span>Seta</span></button>
+      <button class="tool-btn" data-tool="rect" title="Retângulo"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12" rx="1"/></svg><span>Retângulo</span></button>
+      <button class="tool-btn" data-tool="ellipse" title="Círculo / elipse"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="6.5"/></svg><span>Círculo</span></button>
+      <button class="tool-btn" data-tool="text" title="Texto: clique no ponto e digite"><svg viewBox="0 0 24 24"><path d="M5 5h14M12 5v14M9 19h6"/></svg><span>Texto</span></button>
+      <button class="tool-btn" data-tool="eraser" title="Borracha: passe sobre o traço para apagar"><svg viewBox="0 0 24 24"><path d="M7 20h13"/><path d="M5 15.5L15 5.5a2 2 0 012.8 0l1.7 1.7a2 2 0 010 2.8L12 17.5H8z"/></svg><span>Borracha</span></button>
+      <span class="sep"></span>
+      <span id="annSwatches" style="display:inline-flex;gap:5px;align-items:center"></span>
+      <input type="color" class="color-pick" id="annColorPick" value="#ff3b30" title="Cor livre" aria-label="Cor livre">
+      <span class="sep"></span>
+      <label class="ann-size">Tamanho
+        <input type="range" id="annSize" min="1" max="20" step="1" value="4">
+        <span class="size-val" id="annSizeVal">4</span>
+      </label>
+      <span class="sep"></span>
+      <button class="tool-btn" id="annUndoBtn" title="Desfazer (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M8 5L4 9l4 4"/><path d="M4 9h10a6 6 0 016 6v1"/></svg><span>Desfazer</span></button>
+      <button class="tool-btn" id="annClearBtn" title="Apagar todas as anotações deste item"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span>Limpar</span></button>
     </div>
   </section>
 </div>
@@ -448,6 +509,7 @@ button{min-height:40px;cursor:pointer}
     <div class="stage-viewport viewer-mode" id="vViewport">
       <div class="stage-sizer" id="vSizer">
         <div class="stage-content" id="vContent"></div>
+        <svg class="ann-layer" id="vAnnLayer" preserveAspectRatio="none" aria-hidden="true"></svg>
         <div class="cursor-layer" id="vCursorLayer"></div>
       </div>
     </div>
@@ -550,8 +612,16 @@ function ensurePdfWorker(){
 function Stage(opts){
   this.viewport=opts.viewport; this.sizer=opts.sizer; this.content=opts.content;
   this.cursorLayer=opts.cursorLayer; this.interactive=!!opts.interactive;
+  this.annLayer=opts.annLayer||null;
   this.onView=opts.onView||function(){}; this.onClick=opts.onClick||function(){};
   this.onMedia=opts.onMedia||function(){}; this.onZoomLabel=opts.onZoomLabel||function(){};
+  this.getAnnotations=opts.getAnnotations||function(){return [];};
+  this.onAnnLive=opts.onAnnLive||function(){};
+  this.onAnnCommit=opts.onAnnCommit||function(){};
+  this.onAnnErase=opts.onAnnErase||function(){};
+  /* ferramenta de anotação ativa (só apresentador) */
+  this.annTool="cursor"; this.annColor="#ff3b30"; this.annSize=4;
+  this.liveAnn=null; this._draw=null; this._textEdit=null;
   this.zoom=1; this.item=null; this.mediaEl=null; this.renderToken=0;
   this.cursor={x:.5,y:.5,visible:false,laser:false};
   this.baseW=800; this.naturalH=450; this.tx=0; this.ty=0;
@@ -562,6 +632,8 @@ function Stage(opts){
   window.addEventListener("resize",function(){ self.resize(); });
 
   if(this.interactive){
+    /* botão direito = mover a tela: sem menu de contexto na área de apresentação */
+    this.viewport.addEventListener("contextmenu",function(e){ e.preventDefault(); });
     this.viewport.addEventListener("pointermove",function(e){
       var p=self.eventToContent(e);
       self.cursor.x=p.x; self.cursor.y=p.y; self.cursor.visible=true;
@@ -572,31 +644,61 @@ function Stage(opts){
       self.cursor.visible=false; self.drawOwnLaser(); self.onView();
     });
     this.viewport.addEventListener("pointerdown",function(e){
+      if(e.target.closest(".ann-text-input")) return;
       var p=self.eventToContent(e);
       self.cursor.x=p.x; self.cursor.y=p.y; self.cursor.visible=true;
+      /* botão direito (ou do meio) pressionado e arrastando = mover a tela,
+         em qualquer ferramenta, inclusive desenhando */
+      if(e.pointerType==="mouse" && (e.button===2 || e.button===1)){
+        e.preventDefault();
+        self._pan={sx:e.clientX,sy:e.clientY,sl:self.viewport.scrollLeft,st:self.viewport.scrollTop,moved:false};
+        self.viewport.classList.add("panning");
+        return;
+      }
+      if(e.button!==0 && e.pointerType==="mouse") return;
+      /* ferramentas de anotação: botão esquerdo desenha/escreve/apaga */
+      if(self.annTool!=="cursor" && self.item){
+        e.preventDefault();
+        self.startAnnotation(p,e);
+        return;
+      }
       self.ripple(p.x,p.y);
       self.onClick(p.x,p.y);
-      /* arrastar para deslocar (pan) — só mouse, e não sobre controles de mídia */
+      /* modo cursor: arrastar com o esquerdo também desloca (não sobre mídia/controles) */
       if(e.pointerType==="mouse" && e.button===0 && !e.target.closest("button,a,input")){
         var isMedia=e.target.closest("video,audio");
         if(!isMedia || self.zoom>1){
           self._pan={sx:e.clientX,sy:e.clientY,sl:self.viewport.scrollLeft,st:self.viewport.scrollTop,moved:false};
+          self.viewport.classList.add("panning");
         }
       }
     });
     window.addEventListener("pointermove",function(e){
+      if(self._draw){ self.moveAnnotation(e); return; }
       if(!self._pan) return;
       var dx=e.clientX-self._pan.sx, dy=e.clientY-self._pan.sy;
       if(Math.abs(dx)+Math.abs(dy)>3) self._pan.moved=true;
       self.viewport.scrollLeft=self._pan.sl-dx;
       self.viewport.scrollTop=self._pan.st-dy;
     });
-    window.addEventListener("pointerup",function(){ self._pan=null; });
+    window.addEventListener("pointerup",function(){
+      if(self._draw) self.endAnnotation();
+      self._pan=null;
+      self.viewport.classList.remove("panning");
+    });
+    window.addEventListener("pointercancel",function(){
+      if(self._draw) self.endAnnotation();
+      self._pan=null;
+      self.viewport.classList.remove("panning");
+    });
+    /* Scroll comum = rolar a tela. Ctrl+scroll (ou pinch do trackpad) = zoom no cursor. */
     this.viewport.addEventListener("wheel",function(e){
-      if(self.item && self.item.kind==="text") return; /* texto: roda rola a página */
-      e.preventDefault();
-      var factor=Math.exp(-e.deltaY*0.0016);
-      self.zoomAt(self.zoom*factor,e);
+      if(e.ctrlKey || e.metaKey){
+        e.preventDefault();
+        var factor=Math.exp(-e.deltaY*0.0016);
+        self.zoomAt(self.zoom*factor,e);
+      }
+      /* sem Ctrl: não interfere — o navegador rola o conteúdo normalmente */
     },{passive:false});
   } else {
     /* espectador somente-leitura: nada de rolar por conta própria */
@@ -631,6 +733,8 @@ Stage.prototype.layout=function(){
   this.content.style.transform="translate("+this.tx+"px,"+this.ty+"px) scale("+this.zoom+")";
   this.onZoomLabel(this.zoom);
   this.positionRemoteCursor();
+  this.redrawAnnotations();
+  if(this._textEdit) this.positionTextInput();
 };
 Stage.prototype.measure=function(){
   var h=this.content.offsetHeight;
@@ -748,11 +852,203 @@ Stage.prototype.ripple=function(x,y){
   this.cursorLayer.appendChild(el);
   setTimeout(function(){ el.remove(); },700);
 };
+/* ============================================================
+   Anotações sobre o item atual
+   Coordenadas normalizadas em relação ao conteúdo (x,y em 0..1,
+   espessura/fonte como fração da largura): alinham em qualquer
+   resolução e acompanham scroll, pan e zoom dos dois lados.
+   ============================================================ */
+Stage.prototype.setAnnTool=function(tool){
+  this.annTool=tool;
+  this.viewport.classList.toggle("tool-draw",["pen","highlighter","line","arrow","rect","ellipse"].indexOf(tool)>=0);
+  this.viewport.classList.toggle("tool-text",tool==="text");
+  this.viewport.classList.toggle("tool-erase",tool==="eraser");
+};
+Stage.prototype.annSvgEl=function(name,attrs){
+  var el=document.createElementNS("http://www.w3.org/2000/svg",name);
+  for(var k in attrs) el.setAttribute(k,attrs[k]);
+  return el;
+};
+Stage.prototype.redrawAnnotations=function(){
+  if(!this.annLayer) return;
+  var sw=this.sizer.offsetWidth||parseFloat(this.sizer.style.width)||this.baseW;
+  var sh=this.sizer.offsetHeight||parseFloat(this.sizer.style.height)||this.naturalH;
+  this.annLayer.setAttribute("viewBox","0 0 "+sw+" "+sh);
+  while(this.annLayer.firstChild) this.annLayer.removeChild(this.annLayer.firstChild);
+  if(!this.item) return;
+  var list=this.getAnnotations(this.item.id)||[];
+  for(var i=0;i<list.length;i++) this.drawAnnObject(list[i]);
+  if(this.liveAnn) this.drawAnnObject(this.liveAnn);
+};
+Stage.prototype.drawAnnObject=function(o){
+  if(!o||!this.annLayer) return;
+  var self=this;
+  var wPx=Math.max(1,(o.width||0.004)*this.baseW*this.zoom);
+  function P(x,y){ return self.contentToPx(x,y); }
+  if(o.type==="pen"||o.type==="highlighter"){
+    if(!o.points||o.points.length<1) return;
+    var pts=o.points.map(function(pt){ var q=P(pt[0],pt[1]); return q.left+","+q.top; }).join(" ");
+    if(o.points.length===1){
+      var c=P(o.points[0][0],o.points[0][1]);
+      this.annLayer.appendChild(this.annSvgEl("circle",{cx:c.left,cy:c.top,r:wPx/2,fill:o.color,
+        opacity:o.type==="highlighter"?0.38:1}));
+      return;
+    }
+    this.annLayer.appendChild(this.annSvgEl("polyline",{points:pts,fill:"none",stroke:o.color,
+      "stroke-width":wPx,"stroke-linecap":"round","stroke-linejoin":"round",
+      opacity:o.type==="highlighter"?0.38:1}));
+  } else if(o.type==="line"||o.type==="arrow"){
+    var a=P(o.x1,o.y1), b=P(o.x2,o.y2);
+    this.annLayer.appendChild(this.annSvgEl("line",{x1:a.left,y1:a.top,x2:b.left,y2:b.top,
+      stroke:o.color,"stroke-width":wPx,"stroke-linecap":"round"}));
+    if(o.type==="arrow"){
+      var ang=Math.atan2(b.top-a.top,b.left-a.left);
+      var hl=Math.max(14,wPx*4.2), spread=0.46;
+      var p1x=b.left-hl*Math.cos(ang-spread), p1y=b.top-hl*Math.sin(ang-spread);
+      var p2x=b.left-hl*Math.cos(ang+spread), p2y=b.top-hl*Math.sin(ang+spread);
+      this.annLayer.appendChild(this.annSvgEl("polygon",{
+        points:b.left+","+b.top+" "+p1x+","+p1y+" "+p2x+","+p2y,fill:o.color}));
+    }
+  } else if(o.type==="rect"){
+    var r1=P(Math.min(o.x1,o.x2),Math.min(o.y1,o.y2));
+    var r2=P(Math.max(o.x1,o.x2),Math.max(o.y1,o.y2));
+    this.annLayer.appendChild(this.annSvgEl("rect",{x:r1.left,y:r1.top,
+      width:Math.max(1,r2.left-r1.left),height:Math.max(1,r2.top-r1.top),
+      fill:o.color,"fill-opacity":0.10,stroke:o.color,"stroke-width":wPx,rx:2}));
+  } else if(o.type==="ellipse"){
+    var e1=P(Math.min(o.x1,o.x2),Math.min(o.y1,o.y2));
+    var e2=P(Math.max(o.x1,o.x2),Math.max(o.y1,o.y2));
+    this.annLayer.appendChild(this.annSvgEl("ellipse",{
+      cx:(e1.left+e2.left)/2,cy:(e1.top+e2.top)/2,
+      rx:Math.max(1,(e2.left-e1.left)/2),ry:Math.max(1,(e2.top-e1.top)/2),
+      fill:o.color,"fill-opacity":0.10,stroke:o.color,"stroke-width":wPx}));
+  } else if(o.type==="text"){
+    if(!o.text) return;
+    var t=P(o.x,o.y);
+    var fs=Math.max(9,(o.size||0.032)*this.baseW*this.zoom);
+    var lines=String(o.text).split("\n");
+    for(var i=0;i<lines.length;i++){
+      var tx=this.annSvgEl("text",{x:t.left,y:t.top+i*fs*1.18,"font-size":fs,
+        "font-family":"Manrope,system-ui,sans-serif","font-weight":800,fill:o.color,
+        stroke:"rgba(0,0,0,.38)","stroke-width":Math.max(1,fs/14),"paint-order":"stroke"});
+      tx.textContent=lines[i];
+      this.annLayer.appendChild(tx);
+    }
+  }
+};
+Stage.prototype.startAnnotation=function(p,e){
+  var tool=this.annTool;
+  if(tool==="text"){ this.startTextEdit(p); return; }
+  if(tool==="eraser"){
+    this._draw={kind:"eraser"};
+    this.onAnnErase(p.x,p.y);
+    return;
+  }
+  var widthFrac=this.annSize/this.baseW;
+  var obj;
+  if(tool==="pen"||tool==="highlighter"){
+    obj={id:uid(),type:tool,color:this.annColor,width:widthFrac,points:[[p.x,p.y]]};
+  } else { /* line, arrow, rect, ellipse */
+    obj={id:uid(),type:tool,color:this.annColor,width:widthFrac,x1:p.x,y1:p.y,x2:p.x,y2:p.y};
+  }
+  this._draw={kind:"shape",obj:obj,lastLive:0};
+  this.liveAnn=obj;
+  this.redrawAnnotations();
+  this.onAnnLive(obj);
+};
+Stage.prototype.moveAnnotation=function(e){
+  var p=this.eventToContent(e);
+  this.cursor.x=p.x; this.cursor.y=p.y; this.cursor.visible=true;
+  this.onView();
+  if(!this._draw) return;
+  if(this._draw.kind==="eraser"){ this.onAnnErase(p.x,p.y); return; }
+  var obj=this._draw.obj;
+  if(obj.type==="pen"||obj.type==="highlighter"){
+    var last=obj.points[obj.points.length-1];
+    var dx=(p.x-last[0])*this.baseW, dy=(p.y-last[1])*Math.max(60,this.naturalH);
+    if(dx*dx+dy*dy<4) return; /* ignora micro-movimentos */
+    obj.points.push([p.x,p.y]);
+  } else {
+    obj.x2=p.x; obj.y2=p.y;
+  }
+  this.redrawAnnotations();
+  var now=Date.now();
+  if(now-this._draw.lastLive>40){ this._draw.lastLive=now; this.onAnnLive(obj); }
+};
+Stage.prototype.endAnnotation=function(){
+  var d=this._draw; this._draw=null;
+  if(!d||d.kind!=="shape") return;
+  var obj=d.obj;
+  var tiny=false;
+  if((obj.type==="line"||obj.type==="arrow"||obj.type==="rect"||obj.type==="ellipse")){
+    var dx=(obj.x2-obj.x1)*this.baseW, dy=(obj.y2-obj.y1)*Math.max(60,this.naturalH);
+    tiny=(dx*dx+dy*dy<16); /* clique sem arrastar não cria forma */
+  }
+  this.liveAnn=null;
+  if(tiny){ this.redrawAnnotations(); this.onAnnLive(null); return; }
+  this.onAnnCommit(obj); /* host grava, sincroniza e redesenha */
+};
+Stage.prototype.startTextEdit=function(p){
+  if(this._textEdit) this.commitTextEdit();
+  var input=document.createElement("input");
+  input.type="text"; input.className="ann-text-input";
+  input.placeholder="Digite e pressione Enter";
+  input.maxLength=300;
+  var sizeFrac=this.annSize/this.baseW;
+  var obj={id:uid(),type:"text",color:this.annColor,size:sizeFrac,x:p.x,
+    y:Math.min(1,p.y+this.annSize/Math.max(60,this.naturalH)),text:""};
+  this._textEdit={input:input,obj:obj};
+  input.style.color=this.annColor;
+  this.sizer.appendChild(input);
+  this.positionTextInput();
+  var self=this, lastLive=0;
+  input.addEventListener("input",function(){
+    obj.text=input.value;
+    var now=Date.now();
+    if(now-lastLive>80){ lastLive=now; self.onAnnLive(obj.text?obj:null); }
+  });
+  input.addEventListener("keydown",function(ev){
+    ev.stopPropagation();
+    if(ev.key==="Enter"){ ev.preventDefault(); self.commitTextEdit(); }
+    else if(ev.key==="Escape"){ ev.preventDefault(); self.cancelTextEdit(); }
+  });
+  input.addEventListener("pointerdown",function(ev){ ev.stopPropagation(); });
+  input.addEventListener("blur",function(){ setTimeout(function(){ self.commitTextEdit(); },60); });
+  setTimeout(function(){ input.focus(); },10);
+};
+Stage.prototype.positionTextInput=function(){
+  if(!this._textEdit) return;
+  var o=this._textEdit.obj, input=this._textEdit.input;
+  var pos=this.contentToPx(o.x,o.y);
+  var fs=Math.max(11,o.size*this.baseW*this.zoom);
+  input.style.left=pos.left+"px";
+  input.style.top=(pos.top-fs)+"px";
+  input.style.fontSize=fs+"px";
+};
+Stage.prototype.commitTextEdit=function(){
+  if(!this._textEdit) return;
+  var te=this._textEdit; this._textEdit=null;
+  te.obj.text=te.input.value.trim();
+  te.input.remove();
+  this.liveAnn=null;
+  if(te.obj.text) this.onAnnCommit(te.obj);
+  else { this.redrawAnnotations(); this.onAnnLive(null); }
+};
+Stage.prototype.cancelTextEdit=function(){
+  if(!this._textEdit) return;
+  var te=this._textEdit; this._textEdit=null;
+  te.input.remove();
+  this.liveAnn=null;
+  this.redrawAnnotations();
+  this.onAnnLive(null);
+};
 /* data: {url, text} já pronto localmente (host: arquivo; viewer: blob recebido) */
 Stage.prototype.render=function(item,data){
   var self=this;
   var token=++this.renderToken;
   this.item=item; this.mediaEl=null;
+  this.liveAnn=null; this._draw=null;
+  if(this._textEdit) this.cancelTextEdit();
   this.baseW=this.viewport.clientWidth||this.baseW;
   this.content.style.width=this.baseW+"px";
   this.content.innerHTML="";
@@ -909,6 +1205,104 @@ var hostConn=null;
 var reconnectAttempts=0, everConnected=false, viewerClosed=false, reconnectTimer=null;
 var pendingView=null, presenterName="";
 
+/* anotações por item: {itemId:[objetos]} — host é a fonte; viewer espelha */
+var annotations={};
+var annHistory={}; /* host: pilha de snapshots por item p/ desfazer */
+function annList(id){ return annotations[id]||[]; }
+function annSnapshot(id){
+  if(!annHistory[id]) annHistory[id]=[];
+  annHistory[id].push(JSON.stringify(annList(id)));
+  if(annHistory[id].length>60) annHistory[id].shift();
+}
+function broadcastAnn(op,itemId,extra){
+  var msg={t:"ann",op:op,itemId:itemId};
+  if(extra) for(var k in extra) msg[k]=extra[k];
+  broadcast(msg);
+}
+function hostAnnLive(obj){
+  broadcastAnn("live",currentId,{obj:obj});
+}
+function hostAnnCommit(obj){
+  if(!currentId) return;
+  annSnapshot(currentId);
+  if(!annotations[currentId]) annotations[currentId]=[];
+  annotations[currentId].push(obj);
+  pStage.liveAnn=null;
+  pStage.redrawAnnotations();
+  broadcastAnn("add",currentId,{obj:obj});
+}
+function hostAnnErase(x,y){
+  if(!currentId) return;
+  var list=annList(currentId);
+  var hit=[];
+  for(var i=0;i<list.length;i++){
+    if(annHitTest(list[i],x,y,pStage.baseW,Math.max(60,pStage.naturalH))) hit.push(list[i].id);
+  }
+  if(!hit.length) return;
+  annSnapshot(currentId);
+  annotations[currentId]=list.filter(function(o){ return hit.indexOf(o.id)<0; });
+  pStage.redrawAnnotations();
+  broadcastAnn("erase",currentId,{ids:hit});
+}
+function hostAnnUndo(){
+  if(!currentId) return;
+  var stack=annHistory[currentId];
+  if(!stack||!stack.length){ toast("Nada para desfazer neste item."); return; }
+  annotations[currentId]=JSON.parse(stack.pop());
+  pStage.liveAnn=null;
+  pStage.redrawAnnotations();
+  broadcastAnn("set",currentId,{list:annotations[currentId]});
+}
+function hostAnnClear(){
+  if(!currentId||!annList(currentId).length){ toast("Este item não tem anotações."); return; }
+  annSnapshot(currentId);
+  annotations[currentId]=[];
+  pStage.liveAnn=null;
+  pStage.redrawAnnotations();
+  broadcastAnn("set",currentId,{list:[]});
+}
+/* distância ponto-segmento em px do conteúdo (sem zoom) */
+function segDist(px,py,x1,y1,x2,y2){
+  var dx=x2-x1, dy=y2-y1, len2=dx*dx+dy*dy;
+  var t=len2?Math.max(0,Math.min(1,((px-x1)*dx+(py-y1)*dy)/len2)):0;
+  var cx=x1+t*dx, cy=y1+t*dy;
+  return Math.hypot(px-cx,py-cy);
+}
+function annHitTest(o,x,y,baseW,naturalH){
+  var px=x*baseW, py=y*naturalH;
+  var tol=Math.max(11,((o.width||0.004)*baseW)/2+7);
+  function X(v){return v*baseW;} function Y(v){return v*naturalH;}
+  if(o.type==="pen"||o.type==="highlighter"){
+    if(!o.points||!o.points.length) return false;
+    if(o.points.length===1) return Math.hypot(px-X(o.points[0][0]),py-Y(o.points[0][1]))<tol;
+    for(var i=1;i<o.points.length;i++){
+      if(segDist(px,py,X(o.points[i-1][0]),Y(o.points[i-1][1]),X(o.points[i][0]),Y(o.points[i][1]))<tol) return true;
+    }
+    return false;
+  }
+  if(o.type==="line"||o.type==="arrow"){
+    return segDist(px,py,X(o.x1),Y(o.y1),X(o.x2),Y(o.y2))<tol;
+  }
+  if(o.type==="rect"){
+    var x1=X(Math.min(o.x1,o.x2)),x2=X(Math.max(o.x1,o.x2));
+    var y1=Y(Math.min(o.y1,o.y2)),y2=Y(Math.max(o.y1,o.y2));
+    return segDist(px,py,x1,y1,x2,y1)<tol||segDist(px,py,x2,y1,x2,y2)<tol
+        || segDist(px,py,x2,y2,x1,y2)<tol||segDist(px,py,x1,y2,x1,y1)<tol;
+  }
+  if(o.type==="ellipse"){
+    var cx=X((o.x1+o.x2)/2), cy=Y((o.y1+o.y2)/2);
+    var rx=Math.max(4,Math.abs(X(o.x2)-X(o.x1))/2), ry=Math.max(4,Math.abs(Y(o.y2)-Y(o.y1))/2);
+    var q=Math.sqrt(Math.pow((px-cx)/rx,2)+Math.pow((py-cy)/ry,2));
+    return Math.abs(q-1)*Math.min(rx,ry)<tol;
+  }
+  if(o.type==="text"){
+    var fs=(o.size||0.032)*baseW;
+    var w=String(o.text||"").length*fs*0.58;
+    return px>=X(o.x)-6 && px<=X(o.x)+w+6 && py>=Y(o.y)-fs-6 && py<=Y(o.y)+8;
+  }
+  return false;
+}
+
 var pStage=null, vStage=null;
 var viewSendTimer=null, viewDirty=false;
 
@@ -931,7 +1325,7 @@ function broadcast(msg){
   });
 }
 function stateMessage(){
-  return {t:"state",presenter:myName,items:items,currentId:currentId,view:pStage.getView()};
+  return {t:"state",presenter:myName,items:items,currentId:currentId,view:pStage.getView(),annotations:annotations};
 }
 function broadcastState(){ broadcast(stateMessage()); }
 function scheduleViewSend(){
@@ -1029,6 +1423,7 @@ function removeItem(id){
   var idx=itemIndex(items,id);
   if(idx<0) return;
   items.splice(idx,1);
+  delete annotations[id]; delete annHistory[id];
   if(localFiles[id]){ URL.revokeObjectURL(localFiles[id].url); delete localFiles[id]; }
   if(currentId===id){
     currentId=items.length?items[Math.min(idx,items.length-1)].id:null;
@@ -1379,11 +1774,19 @@ function applyState(msg){
     if(!valid[id]){ URL.revokeObjectURL(cache[id].url); delete cache[id]; }
   });
   Object.keys(transfers).forEach(function(id){ if(!valid[id]) delete transfers[id]; });
+  if(msg.annotations && typeof msg.annotations==="object"){
+    annotations={};
+    Object.keys(msg.annotations).forEach(function(id){
+      if(valid[id] && Array.isArray(msg.annotations[id])) annotations[id]=msg.annotations[id];
+    });
+    vStage.liveAnn=null;
+  }
   if(msg.view) pendingView=msg.view;
   if(vCurrentId!==oldCurrent || !vStage.item || vStage.item.id!==vCurrentId){
     showCurrentOnViewer();
   } else {
     updateViewerBar();
+    vStage.redrawAnnotations();
     if(pendingView) vStage.applyView(pendingView);
   }
   if(pendingView && pendingView.cursor){
@@ -1430,6 +1833,31 @@ function updateReceiveBar(name,pct){
 function hideReceiveBarIfIdle(){
   if(Object.keys(transfers).length===0) $("receiveBar").classList.add("hidden");
 }
+function applyAnnMessage(msg){
+  if(!msg.itemId) return;
+  if(msg.op==="live"){
+    if(msg.itemId===vCurrentId){
+      vStage.liveAnn=msg.obj||null;
+      vStage.redrawAnnotations();
+    }
+    return;
+  }
+  if(msg.op==="add" && msg.obj){
+    if(!annotations[msg.itemId]) annotations[msg.itemId]=[];
+    var exists=annotations[msg.itemId].some(function(o){return o.id===msg.obj.id;});
+    if(!exists) annotations[msg.itemId].push(msg.obj);
+  } else if(msg.op==="erase" && Array.isArray(msg.ids)){
+    annotations[msg.itemId]=annList(msg.itemId).filter(function(o){return msg.ids.indexOf(o.id)<0;});
+  } else if(msg.op==="set" && Array.isArray(msg.list)){
+    annotations[msg.itemId]=msg.list;
+  } else {
+    return;
+  }
+  if(msg.itemId===vCurrentId){
+    vStage.liveAnn=null;
+    vStage.redrawAnnotations();
+  }
+}
 function connectViewer(){
   if(viewerClosed) return;
   setViewerStatus("warn",everConnected?"Reconectando…":"Conectando…");
@@ -1460,6 +1888,7 @@ function connectViewer(){
           if(msg.view.cursor) vStage.setRemoteCursor(msg.view.cursor,presenterName||"Apresentador");
         }
       }
+      else if(msg.t==="ann") applyAnnMessage(msg);
       else if(msg.t==="click") vStage.ripple(msg.x,msg.y);
       else if(msg.t==="media") vStage.applyMedia(msg.media);
       else if(msg.t==="file-start") onFileStart(msg);
@@ -1532,15 +1961,22 @@ function startViewer(){
 function initStages(){
   pStage=new Stage({
     viewport:$("pViewport"),sizer:$("pSizer"),content:$("pContent"),cursorLayer:$("pCursorLayer"),
+    annLayer:$("pAnnLayer"),
     interactive:true,
     onView:scheduleViewSend,
     onClick:function(x,y){ broadcast({t:"click",x:x,y:y}); },
     onMedia:function(m){ broadcast({t:"media",media:m}); },
-    onZoomLabel:function(z){ $("zoomPct").textContent=Math.round(z*100)+"%"; }
+    onZoomLabel:function(z){ $("zoomPct").textContent=Math.round(z*100)+"%"; },
+    getAnnotations:annList,
+    onAnnLive:hostAnnLive,
+    onAnnCommit:hostAnnCommit,
+    onAnnErase:hostAnnErase
   });
   vStage=new Stage({
     viewport:$("vViewport"),sizer:$("vSizer"),content:$("vContent"),cursorLayer:$("vCursorLayer"),
-    interactive:false
+    annLayer:$("vAnnLayer"),
+    interactive:false,
+    getAnnotations:annList
   });
 }
 function toggleFullscreen(el){
@@ -1677,10 +2113,66 @@ document.addEventListener("DOMContentLoaded",function(){
   $("fitBtn").addEventListener("click",function(){ pStage.resetView(); });
   $("laserBtn").addEventListener("click",function(){
     var on=!pStage.cursor.laser;
+    if(on) selectAnnTool("cursor");
     pStage.setLaser(on);
     $("laserBtn").classList.toggle("on",on);
     toast(on?"Ponteiro laser ligado.":"Ponteiro laser desligado.");
   });
+
+  /* ----- barra de anotação ----- */
+  var ANN_COLORS=["#ff3b30","#ff9500","#ffcc00","#34c759","#0a84ff","#bf5af2","#ffffff","#111111"];
+  var annSizes={pen:4,highlighter:26,line:4,arrow:5,rect:4,ellipse:4,text:34};
+  var annSizeRange={pen:[1,20],highlighter:[6,60],line:[1,20],arrow:[1,20],rect:[1,20],ellipse:[1,20],text:[14,72]};
+  var swWrap=$("annSwatches");
+  ANN_COLORS.forEach(function(c){
+    var b=document.createElement("button");
+    b.className="swatch"; b.style.background=c; b.dataset.color=c;
+    b.title="Cor "+c; b.setAttribute("aria-label","Cor "+c);
+    b.addEventListener("click",function(){ setAnnColor(c); });
+    swWrap.appendChild(b);
+  });
+  function setAnnColor(c){
+    pStage.annColor=c;
+    $("annColorPick").value=c;
+    Array.prototype.forEach.call(swWrap.children,function(b){
+      b.classList.toggle("on",b.dataset.color.toLowerCase()===c.toLowerCase());
+    });
+  }
+  $("annColorPick").addEventListener("input",function(){ setAnnColor(this.value); });
+  function selectAnnTool(tool){
+    if(tool!=="cursor" && pStage.cursor.laser){
+      pStage.setLaser(false);
+      $("laserBtn").classList.remove("on");
+    }
+    if(pStage._textEdit) pStage.commitTextEdit();
+    pStage.setAnnTool(tool);
+    Array.prototype.forEach.call(document.querySelectorAll("#annBar [data-tool]"),function(b){
+      b.classList.toggle("on",b.dataset.tool===tool);
+    });
+    var slider=$("annSize"), range=annSizeRange[tool];
+    if(range){
+      slider.disabled=false;
+      slider.min=range[0]; slider.max=range[1]; slider.value=annSizes[tool];
+      pStage.annSize=annSizes[tool];
+      $("annSizeVal").textContent=annSizes[tool];
+    } else {
+      slider.disabled=true;
+      $("annSizeVal").textContent="—";
+    }
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("#annBar [data-tool]"),function(b){
+    b.addEventListener("click",function(){ selectAnnTool(b.dataset.tool); });
+  });
+  $("annSize").addEventListener("input",function(){
+    var v=parseInt(this.value,10)||1;
+    annSizes[pStage.annTool]=v;
+    pStage.annSize=v;
+    $("annSizeVal").textContent=v;
+  });
+  $("annUndoBtn").addEventListener("click",hostAnnUndo);
+  $("annClearBtn").addEventListener("click",hostAnnClear);
+  setAnnColor("#ff3b30");
+  selectAnnTool("cursor");
 
   $("vFsBtn").addEventListener("click",function(){ toggleFullscreen($("vStageWrap")); });
   $("vLeaveBtn").addEventListener("click",function(){ location.reload(); });
@@ -1694,7 +2186,8 @@ document.addEventListener("DOMContentLoaded",function(){
     if(mode!=="host") return;
     var tag=(e.target.tagName||"").toLowerCase();
     if(tag==="input"||tag==="textarea") return;
-    if(e.key==="ArrowRight"||e.key===" "){ e.preventDefault(); stepItem(1); }
+    if((e.ctrlKey||e.metaKey) && (e.key==="z"||e.key==="Z")){ e.preventDefault(); hostAnnUndo(); }
+    else if(e.key==="ArrowRight"||e.key===" "){ e.preventDefault(); stepItem(1); }
     else if(e.key==="ArrowLeft"){ e.preventDefault(); stepItem(-1); }
     else if(e.key==="+"||e.key==="="){ pStage.setZoom(pStage.zoom*1.25); }
     else if(e.key==="-"){ pStage.setZoom(pStage.zoom/1.25); }
