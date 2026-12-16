@@ -1,4 +1,4 @@
-# Apresentação Online ao Vivo
+# Sallo Presentations
 
 Sistema de apresentação online onde **somente 1 pessoa cria a sala** e apresenta, e os demais computadores acompanham ao vivo.
 
